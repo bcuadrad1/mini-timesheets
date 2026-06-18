@@ -4,7 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "pnpm -r test"
+    "test": "pnpm -r test",
+    "dev": "concurrently \"pnpm --filter api dev\" \"pnpm --filter mobile ios\"",
+    "ios": "concurrently \"pnpm --filter api dev\" \"pnpm --filter mobile ios\"",
+    "android": "concurrently \"pnpm --filter api dev\" \"pnpm --filter mobile android\""
   },
   "keywords": [],
   "author": "",
@@ -16,5 +19,9 @@
       "onFail": "download"
     }
   },
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "concurrently": "^10.0.3",
+    "tsx": "^4.22.4"
+  }
 }
