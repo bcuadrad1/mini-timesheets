@@ -1,0 +1,91 @@
+# =========================
+# Dependencies
+# =========================
+node_modules
+**/node_modules
+
+# =========================
+# Build outputs
+# =========================
+dist
+build
+out
+.next
+.expo
+.expo-shared
+
+# =========================
+# Nx / monorepo cache
+# =========================
+.nx
+.cache
+.turbo
+
+# =========================
+# Logs
+# =========================
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# =========================
+# Environment variables
+# =========================
+.env
+.env.local
+.env.*.local
+
+# =========================
+# OS files
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# IDE / editor
+# =========================
+.vscode
+.idea
+
+# =========================
+# TypeScript
+# =========================
+*.tsbuildinfo
+
+# =========================
+# Expo / React Native
+# =========================
+.expo/
+.expo-shared/
+expo-env.d.ts
+
+# =========================
+# Metro bundler
+# =========================
+.metro-cache
+
+# =========================
+# SQLite / local DB (if used)
+# =========================
+*.db
+*.sqlite
+*.sqlite3
+
+# =========================
+# Docker (optional)
+# =========================
+docker-data
+*.pid
+
+# =========================
+# Coverage reports
+# =========================
+coverage
+
+# =========================
+# Misc
+# =========================
+*.tgz
