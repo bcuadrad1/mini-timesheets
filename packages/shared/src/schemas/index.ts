@@ -11,3 +11,7 @@ export const timeEntrySchema = z.object({
   date: z.string(),
   hours: z.number().min(0.25).max(24),
 });
+
+export type EmployeeInput = z.infer<
+  typeof employeeSchema
+>;
