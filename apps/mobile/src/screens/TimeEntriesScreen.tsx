@@ -6,6 +6,7 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
@@ -19,9 +20,6 @@ import { formatDisplayDate } from "../utils/dates";
 export function TimeEntriesScreen() {
   const [employees, setEmployees] = useState<ApiEmployee[]>([]);
   const [entries, setEntries] = useState<ApiTimeEntry[]>([]);
-  const [selectedEmployeeId, setSelectedEmployeeId] = useState<string | null>(
-    null,
-  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
@@ -29,6 +27,22 @@ export function TimeEntriesScreen() {
   const [entryEmployeeId, setEntryEmployeeId] = useState("");
   const [entryDate, setEntryDate] = useState("");
   const [entryHours, setEntryHours] = useState("");
+  const [search, setSearch] = useState("");
+  const [showAll, setShowAll] = useState(false);
+
+  const employeeMap = Object.fromEntries(
+    employees.map((e) => [e.id, e]),
+  );
+
+  const filtered = search
+    ? entries.filter((entry) => {
+        const emp = employeeMap[entry.employeeId];
+        const name = emp
+          ? `${emp.firstName} ${emp.lastName}`.toLowerCase()
+          : "";
+        return name.includes(search.toLowerCase());
+      })
+    : entries;
 
   const fetchData = useCallback(async () => {
     try {
@@ -36,7 +50,7 @@ export function TimeEntriesScreen() {
       setLoading(true);
       const [empData, entryData] = await Promise.all([
         api.employees.list(),
-        api.timeEntries.list(selectedEmployeeId ?? undefined),
+        api.timeEntries.list(),
       ]);
       setEmployees(empData);
       setEntries(entryData);
@@ -45,7 +59,7 @@ export function TimeEntriesScreen() {
     } finally {
       setLoading(false);
     }
-  }, [selectedEmployeeId]);
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -57,7 +71,7 @@ export function TimeEntriesScreen() {
 
   function openCreate() {
     setEditingEntry(null);
-    setEntryEmployeeId(selectedEmployeeId ?? employees[0]?.id ?? "");
+    setEntryEmployeeId(employees[0]?.id ?? "");
     setEntryDate(new Date().toISOString().slice(0, 10));
     setEntryHours("");
     setModalVisible(true);
@@ -103,52 +117,36 @@ export function TimeEntriesScreen() {
 
   if (error && entries.length === 0) return <ErrorMessage message={error} onRetry={fetchData} />;
 
-  const employeeMap = Object.fromEntries(
-    employees.map((e) => [e.id, e]),
-  );
-
   return (
     <View style={styles.container}>
-      <View style={styles.filterRow}>
+      <View style={styles.searchRow}>
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Search by employee name..."
+          placeholderTextColor="#9ca3af"
+          value={search}
+          onChangeText={setSearch}
+        />
         <Pressable
           style={[
-            styles.filterChip,
-            !selectedEmployeeId && styles.filterChipActive,
+            styles.filterToggle,
+            showAll && styles.filterToggleActive,
           ]}
-          onPress={() => setSelectedEmployeeId(null)}
+          onPress={() => setShowAll((v) => !v)}
         >
           <Text
             style={[
-              styles.filterChipText,
-              !selectedEmployeeId && styles.filterChipTextActive,
+              styles.filterToggleText,
+              showAll && styles.filterToggleTextActive,
             ]}
           >
             All
           </Text>
         </Pressable>
-        {employees.map((emp) => (
-          <Pressable
-            key={emp.id}
-            style={[
-              styles.filterChip,
-              selectedEmployeeId === emp.id && styles.filterChipActive,
-            ]}
-            onPress={() => setSelectedEmployeeId(emp.id)}
-          >
-            <Text
-              style={[
-                styles.filterChipText,
-                selectedEmployeeId === emp.id && styles.filterChipTextActive,
-              ]}
-            >
-              {emp.firstName}
-            </Text>
-          </Pressable>
-        ))}
       </View>
 
       <FlatList
-        data={entries}
+        data={showAll ? entries : filtered}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => {
           const emp = employeeMap[item.employeeId];
@@ -165,16 +163,15 @@ export function TimeEntriesScreen() {
               </View>
               <View style={styles.cardActions}>
                 <Pressable
-                  style={styles.editButton}
+                  style={styles.iconButton}
                   onPress={() => openEdit(item)}
                 >
-                  <Text style={styles.buttonText}>Edit</Text>
+                  <Text style={styles.iconText}>✎</Text>
                 </Pressable>
                 <Pressable
-                  style={styles.deleteButton}
                   onPress={() => handleDelete(item.id)}
                 >
-                  <Text style={styles.buttonText}>Delete</Text>
+                  <Text style={styles.iconText}>✕</Text>
                 </Pressable>
               </View>
             </View>
@@ -239,29 +236,43 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#f3f4f6",
   },
-  filterRow: {
+  searchRow: {
     flexDirection: "row",
-    flexWrap: "wrap",
-    padding: 12,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 4,
     gap: 8,
   },
-  filterChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 16,
+  searchInput: {
+    flex: 1,
     backgroundColor: "#fff",
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    fontSize: 15,
+    color: "#111827",
     borderWidth: 1,
     borderColor: "#d1d5db",
   },
-  filterChipActive: {
+  filterToggle: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#d1d5db",
+    backgroundColor: "#fff",
+    justifyContent: "center",
+  },
+  filterToggleActive: {
     backgroundColor: "#2563eb",
     borderColor: "#2563eb",
   },
-  filterChipText: {
+  filterToggleText: {
     fontSize: 13,
+    fontWeight: "600",
     color: "#374151",
   },
-  filterChipTextActive: {
+  filterToggleTextActive: {
     color: "#fff",
   },
   card: {
@@ -299,24 +310,20 @@ const styles = StyleSheet.create({
   },
   cardActions: {
     flexDirection: "row",
-    gap: 8,
+    alignItems: "center",
+    gap: 6,
   },
-  editButton: {
-    backgroundColor: "#2563eb",
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+  iconButton: {
+    width: 32,
+    height: 32,
     borderRadius: 8,
+    backgroundColor: "#f3f4f6",
+    justifyContent: "center",
+    alignItems: "center",
   },
-  deleteButton: {
-    backgroundColor: "#dc2626",
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 8,
-  },
-  buttonText: {
-    color: "#fff",
-    fontSize: 13,
-    fontWeight: "600",
+  iconText: {
+    fontSize: 16,
+    color: "#6b7280",
   },
   fab: {
     position: "absolute",
