@@ -1,11 +1,40 @@
 import { Hono } from "hono";
 import { db } from "../db";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { timeEntrySchema } from "@mini-timesheets/shared/schemas";
 import { employees } from "../db/schema/employees";
 import { timeEntries } from "../db/schema/timeEntries";
+import { approvals } from "../db/schema/approvals";
 
 export const timeEntryRoutes = new Hono();
+
+function getWeekStart(dateString: string) {
+  const date = new Date(`${dateString}T00:00:00`);
+  const day = date.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+
+  date.setDate(date.getDate() + diff);
+
+  return date.toISOString().slice(0, 10);
+}
+
+async function isWeekApproved(employeeId: string, dateString: string) {
+  const weekStart = getWeekStart(dateString);
+
+  const approval = await db
+    .select()
+    .from(approvals)
+    .where(
+      and(
+        eq(approvals.employeeId, employeeId),
+        eq(approvals.weekStart, weekStart),
+        eq(approvals.status, "APPROVED")
+      )
+    )
+    .limit(1);
+
+  return approval.length > 0;
+}
 
 timeEntryRoutes.get("/", async (c) => {
   const employeeId = c.req.query("employeeId");
@@ -60,6 +89,21 @@ timeEntryRoutes.post("/", async (c) => {
     );
   }
 
+  const weekApproved = await isWeekApproved(
+    result.data.employeeId,
+    result.data.date
+  );
+
+  if (weekApproved) {
+    return c.json(
+      {
+        code: "WEEK_APPROVED",
+        message: "Cannot modify time entries for an approved week",
+      },
+      400
+    );
+  }
+
   const now = new Date();
 
   await db.insert(timeEntries).values({
@@ -92,6 +136,42 @@ timeEntryRoutes.put("/:id", async (c) => {
     );
   }
 
+  const existingEntry = await db
+    .select()
+    .from(timeEntries)
+    .where(eq(timeEntries.id, id))
+    .limit(1);
+
+  if (!existingEntry[0]) {
+    return c.json(
+      {
+        code: "TIME_ENTRY_NOT_FOUND",
+        message: "Time entry not found",
+      },
+      404
+    );
+  }
+
+  const currentWeekApproved = await isWeekApproved(
+    existingEntry[0].employeeId,
+    existingEntry[0].date
+  );
+
+  const newWeekApproved = await isWeekApproved(
+    result.data.employeeId,
+    result.data.date
+  );
+
+  if (currentWeekApproved || newWeekApproved) {
+    return c.json(
+      {
+        code: "WEEK_APPROVED",
+        message: "Cannot modify time entries for an approved week",
+      },
+      400
+    );
+  }
+
   const now = new Date();
 
   await db
@@ -110,9 +190,38 @@ timeEntryRoutes.put("/:id", async (c) => {
 timeEntryRoutes.delete("/:id", async (c) => {
   const id = c.req.param("id");
 
-  await db
-    .delete(timeEntries)
-    .where(eq(timeEntries.id, id));
+  const existingEntry = await db
+    .select()
+    .from(timeEntries)
+    .where(eq(timeEntries.id, id))
+    .limit(1);
+
+  if (!existingEntry[0]) {
+    return c.json(
+      {
+        code: "TIME_ENTRY_NOT_FOUND",
+        message: "Time entry not found",
+      },
+      404
+    );
+  }
+
+  const weekApproved = await isWeekApproved(
+    existingEntry[0].employeeId,
+    existingEntry[0].date
+  );
+
+  if (weekApproved) {
+    return c.json(
+      {
+        code: "WEEK_APPROVED",
+        message: "Cannot modify time entries for an approved week",
+      },
+      400
+    );
+  }
+
+  await db.delete(timeEntries).where(eq(timeEntries.id, id));
 
   return c.json({
     success: true,
