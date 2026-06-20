@@ -2,7 +2,8 @@ import { Hono } from "hono";
 import { db } from "../db";
 import { employees } from "../db/schema/employees";
 import { timeEntries } from "../db/schema/timeEntries";
-import { eq } from "drizzle-orm";
+import { approvals } from "../db/schema/approvals";
+import { and, eq } from "drizzle-orm";
 import { calculateWeeklySummary } from "@mini-timesheets/shared/calculations";
 
 export const weeklySummaryRoutes = new Hono();
@@ -55,12 +56,24 @@ weeklySummaryRoutes.get("/", async (c) => {
         employee.hourlyRate
       );
 
+      const [approval] = await db
+        .select()
+        .from(approvals)
+        .where(
+          and(
+            eq(approvals.employeeId, employee.id),
+            eq(approvals.weekStart, weekStart)
+          )
+        )
+        .limit(1);
+
       return {
         employeeId: employee.id,
         firstName: employee.firstName,
         lastName: employee.lastName,
         hourlyRate: employee.hourlyRate,
         status: employee.deactivatedAt ? "INACTIVE" : "ACTIVE",
+        approvalStatus: approval?.status ?? null,
         weekStart,
         weekEnd,
         ...summary,
