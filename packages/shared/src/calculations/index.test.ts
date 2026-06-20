@@ -1,31 +1,40 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { calculateWeeklySummary } from "./index";
 
 describe("calculateWeeklySummary", () => {
-  it("calculates 40 hours correctly", () => {
-    const result =
-      calculateWeeklySummary(40, 20);
-
-    expect(result.regularHours).toBe(40);
-    expect(result.overtimeHours).toBe(0);
-    expect(result.totalPay).toBe(800);
+  it("calculates exactly 40 hours without overtime", () => {
+    expect(calculateWeeklySummary(40, 20)).toEqual({
+      totalHours: 40,
+      regularHours: 40,
+      overtimeHours: 0,
+      totalPay: 800,
+    });
   });
 
-  it("calculates overtime correctly", () => {
-    const result =
-      calculateWeeklySummary(45, 20);
-
-    expect(result.regularHours).toBe(40);
-    expect(result.overtimeHours).toBe(5);
-    expect(result.totalPay).toBe(950);
+  it("calculates overtime after 40 hours", () => {
+    expect(calculateWeeklySummary(45, 20)).toEqual({
+      totalHours: 45,
+      regularHours: 40,
+      overtimeHours: 5,
+      totalPay: 950,
+    });
   });
 
-  it("supports decimal hours", () => {
-    const result =
-      calculateWeeklySummary(40.5, 20);
+  it("calculates decimal hours correctly", () => {
+    expect(calculateWeeklySummary(42.5, 22.5)).toEqual({
+      totalHours: 42.5,
+      regularHours: 40,
+      overtimeHours: 2.5,
+      totalPay: 984.375,
+    });
+  });
 
-    expect(result.regularHours).toBe(40);
-    expect(result.overtimeHours).toBe(0.5);
-    expect(result.totalPay).toBe(815);
+  it("calculates under 40 hours without overtime", () => {
+    expect(calculateWeeklySummary(32, 18)).toEqual({
+      totalHours: 32,
+      regularHours: 32,
+      overtimeHours: 0,
+      totalPay: 576,
+    });
   });
 });

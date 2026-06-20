@@ -8,6 +8,13 @@
       "when": 1781966488686,
       "tag": "0000_famous_silverclaw",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1781973394643,
+      "tag": "0001_foamy_wrecking_crew",
+      "breakpoints": true
     }
   ]
 }
