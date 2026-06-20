@@ -50,9 +50,6 @@ describe("approval locking", () => {
       }),
     });
 
-    console.log("edit status", editRes.status);
-    console.log("edit body", await editRes.clone().json());
-
     expect(editRes.status).toBe(409);
     expect(await editRes.json()).toMatchObject({
       code: "WEEK_APPROVED",

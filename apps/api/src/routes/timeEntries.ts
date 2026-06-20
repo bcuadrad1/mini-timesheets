@@ -106,18 +106,16 @@ timeEntryRoutes.post("/", async (c) => {
 
   const now = new Date();
 
-  await db.insert(timeEntries).values({
-    ...result.data,
-    createdAt: now,
-    updatedAt: now,
-  });
+    const inserted = await db
+    .insert(timeEntries)
+    .values({
+        ...result.data,
+        createdAt: now,
+        updatedAt: now,
+    })
+    .returning();
 
-  return c.json(
-    {
-      success: true,
-    },
-    201
-  );
+    return c.json(inserted[0], 201);
 });
 
 timeEntryRoutes.put("/:id", async (c) => {
@@ -132,7 +130,7 @@ timeEntryRoutes.put("/:id", async (c) => {
         code: "VALIDATION_ERROR",
         message: "Invalid time entry",
       },
-      400
+      409
     );
   }
 
@@ -168,7 +166,7 @@ timeEntryRoutes.put("/:id", async (c) => {
         code: "WEEK_APPROVED",
         message: "Cannot modify time entries for an approved week",
       },
-      400
+      409
     );
   }
 
@@ -202,7 +200,7 @@ timeEntryRoutes.delete("/:id", async (c) => {
         code: "TIME_ENTRY_NOT_FOUND",
         message: "Time entry not found",
       },
-      404
+      409
     );
   }
 
@@ -217,7 +215,7 @@ timeEntryRoutes.delete("/:id", async (c) => {
         code: "WEEK_APPROVED",
         message: "Cannot modify time entries for an approved week",
       },
-      400
+      409
     );
   }
 

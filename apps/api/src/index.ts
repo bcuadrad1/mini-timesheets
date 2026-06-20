@@ -5,7 +5,7 @@ import { timeEntryRoutes } from "./routes/timeEntries";
 import { weeklySummaryRoutes } from "./routes/weeklySummary";
 import { approvalRoutes } from "./routes/approvals";
 
-const app = new Hono();
+export const app = new Hono();
 
 app.route("/employees", employeeRoutes);
 app.route("/time-entries", timeEntryRoutes);
