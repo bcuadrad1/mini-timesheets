@@ -6,43 +6,54 @@ import { employees } from "../db/schema/employees";
 
 export const employeeRoutes = new Hono();
 
-employeeRoutes.patch(
-  "/employees/:id/reactivate",
-  async (c) => {
-    const id = c.req.param("id");
+employeeRoutes.post("/", async (c) => {
+  const body = await c.req.json();
 
-    await db
-      .update(employees)
-      .set({
-        deactivatedAt: null,
-      })
-      .where(eq(employees.id, id));
+  const result =
+    employeeSchema.safeParse(body);
 
-    return c.json({
-      success: true,
-    });
+  if (!result.success) {
+    return c.json(
+      {
+        code: "VALIDATION_ERROR",
+        message: "Invalid employee",
+      },
+      400
+    );
   }
-);
 
-employeeRoutes.patch(
-  "/employees/:id/deactivate",
-  async (c) => {
-    const id = c.req.param("id");
+  const now = new Date();
 
-    await db
-      .update(employees)
-      .set({
-        deactivatedAt: new Date(),
-      })
-      .where(eq(employees.id, id));
+  const employee = await db
+    .insert(employees)
+    .values({
+      ...result.data,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .returning();
 
-    return c.json({
-      success: true,
-    });
-  }
-);
+  return c.json(employee[0], 201);
+});
 
-employeeRoutes.put("/employees/:id", async (c) => {
+employeeRoutes.get("/", async (c) => {
+  const showInactive =
+    c.req.query("showInactive");
+
+  const result =
+    showInactive === "true"
+      ? await db.select().from(employees)
+      : await db
+          .select()
+          .from(employees)
+          .where(
+            isNull(employees.deactivatedAt)
+          );
+
+  return c.json(result);
+});
+
+employeeRoutes.put("/:id", async (c) => {
   const id = c.req.param("id");
 
   const body = await c.req.json();
@@ -62,7 +73,10 @@ employeeRoutes.put("/employees/:id", async (c) => {
 
   await db
     .update(employees)
-    .set(result.data)
+    .set({
+      ...result.data,
+      updatedAt: new Date(),
+    })
     .where(eq(employees.id, id));
 
   return c.json({
@@ -70,19 +84,40 @@ employeeRoutes.put("/employees/:id", async (c) => {
   });
 });
 
-employeeRoutes.get("/employees", async (c) => {
-  const showInactive =
-    c.req.query("showInactive");
+employeeRoutes.patch(
+  "/:id/reactivate",
+  async (c) => {
+    const id = c.req.param("id");
 
-  const result =
-    showInactive === "true"
-      ? await db.select().from(employees)
-      : await db
-          .select()
-          .from(employees)
-          .where(
-            isNull(employees.deactivatedAt)
-          );
+    await db
+      .update(employees)
+      .set({
+        deactivatedAt: null,
+        updatedAt: new Date(),
+      })
+      .where(eq(employees.id, id));
 
-  return c.json(result);
-});
+    return c.json({
+      success: true,
+    });
+  }
+);
+
+employeeRoutes.patch(
+  "/:id/deactivate",
+  async (c) => {
+    const id = c.req.param("id");
+
+    await db
+      .update(employees)
+      .set({
+        deactivatedAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .where(eq(employees.id, id));
+
+    return c.json({
+      success: true,
+    });
+  }
+);
