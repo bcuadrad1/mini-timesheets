@@ -4,9 +4,7 @@ import {
   real,
   integer,
 } from "drizzle-orm/sqlite-core";
-import { v4 as uuid } from "uuid";
 import { sql } from "drizzle-orm";
-
 
 export const employees = sqliteTable("employees", {
   id: text("id")
