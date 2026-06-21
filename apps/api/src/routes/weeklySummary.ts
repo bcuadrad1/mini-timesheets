@@ -9,9 +9,13 @@ import { calculateWeeklySummary } from "@mini-timesheets/shared/calculations";
 export const weeklySummaryRoutes = new Hono();
 
 function getWeekEnd(weekStart: string) {
-  const date = new Date(`${weekStart}T00:00:00`);
+  const parts = weekStart.split("-");
+  const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
   date.setDate(date.getDate() + 6);
-  return date.toISOString().slice(0, 10);
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
 }
 
 weeklySummaryRoutes.get("/", async (c) => {

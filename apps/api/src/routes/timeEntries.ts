@@ -8,14 +8,20 @@ import { approvals } from "../db/schema/approvals";
 
 export const timeEntryRoutes = new Hono();
 
+function formatDateString(date: Date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
 function getWeekStart(dateString: string) {
-  const date = new Date(`${dateString}T00:00:00`);
+  const parts = dateString.split("-");
+  const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
   const day = date.getDay();
   const diff = day === 0 ? -6 : 1 - day;
-
   date.setDate(date.getDate() + diff);
-
-  return date.toISOString().slice(0, 10);
+  return formatDateString(date);
 }
 
 async function isWeekApproved(employeeId: string, dateString: string) {
@@ -101,6 +107,27 @@ timeEntryRoutes.post("/", async (c) => {
         message: "Cannot modify time entries for an approved week",
       },
       400
+    );
+  }
+
+  const existing = await db
+    .select()
+    .from(timeEntries)
+    .where(
+      and(
+        eq(timeEntries.employeeId, result.data.employeeId),
+        eq(timeEntries.date, result.data.date)
+      )
+    )
+    .limit(1);
+
+  if (existing[0]) {
+    return c.json(
+      {
+        code: "DUPLICATE_ENTRY",
+        message: "Time entry already exists for this employee on this date",
+      },
+      409
     );
   }
 

@@ -46,13 +46,15 @@ export function WeeklySummaryScreen() {
   if (summaries.length === 0 && loading) return <LoadingState />;
 
   function goPreviousWeek() {
-    const d = new Date(`${weekStart}T00:00:00`);
+    const parts = weekStart.split("-");
+    const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
     d.setDate(d.getDate() - 7);
     setWeekStart(getWeekStart(d));
   }
 
   function goNextWeek() {
-    const d = new Date(`${weekStart}T00:00:00`);
+    const parts = weekStart.split("-");
+    const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
     d.setDate(d.getDate() + 7);
     setWeekStart(getWeekStart(d));
   }
@@ -87,11 +89,16 @@ export function WeeklySummaryScreen() {
         <Pressable onPress={goPreviousWeek}>
           <Text style={styles.navArrow}>{"<"}</Text>
         </Pressable>
-        <Text style={styles.weekLabel}>
-          {formatDisplayWeek(weekStart)}
-        </Text>
-        <Pressable onPress={goNextWeek}>
-          <Text style={styles.navArrow}>{">"}</Text>
+        <View style={styles.weekCenter}>
+          <Text style={styles.weekLabel}>
+            {formatDisplayWeek(weekStart)}
+          </Text>
+          <Pressable onPress={() => setWeekStart(getWeekStart())} style={styles.thisWeekButton}>
+            <Text style={styles.thisWeekText}>This Week</Text>
+          </Pressable>
+        </View>
+        <Pressable onPress={goNextWeek} disabled={weekStart >= getWeekStart()}>
+          <Text style={[styles.navArrow, weekStart >= getWeekStart() && styles.navArrowDisabled]}>{">"}</Text>
         </Pressable>
       </View>
 
@@ -174,7 +181,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     paddingVertical: 14,
     backgroundColor: "#fff",
     borderBottomWidth: 1,
@@ -186,10 +193,28 @@ const styles = StyleSheet.create({
     color: "#2563eb",
     paddingHorizontal: 8,
   },
+  navArrowDisabled: {
+    color: "#d1d5db",
+  },
+  weekCenter: {
+    alignItems: "center",
+    gap: 4,
+  },
   weekLabel: {
     fontSize: 15,
     fontWeight: "600",
     color: "#374151",
+  },
+  thisWeekButton: {
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 6,
+    backgroundColor: "#2563eb",
+  },
+  thisWeekText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#fff",
   },
   card: {
     backgroundColor: "#fff",

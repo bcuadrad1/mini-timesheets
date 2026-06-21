@@ -107,6 +107,9 @@ export const api = {
   },
 
   approvals: {
+    list: () =>
+      request<ApiApproval[]>("/weekly-approvals"),
+
     approve: (data: ApprovalRequest) =>
       request<ApiSuccess>("/weekly-approvals/approve", {
         method: "POST",

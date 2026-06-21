@@ -17,12 +17,13 @@ import { api } from "../api/client";
 import { LoadingState } from "../components/LoadingState";
 import { ErrorMessage } from "../components/ErrorMessage";
 import { Field } from "../components/Field";
-import type { ApiEmployee, ApiTimeEntry } from "../types/api";
+import type { ApiApproval, ApiEmployee, ApiTimeEntry } from "../types/api";
 import { formatDisplayDate } from "../utils/dates";
 
 export function TimeEntriesScreen() {
   const [employees, setEmployees] = useState<ApiEmployee[]>([]);
   const [entries, setEntries] = useState<ApiTimeEntry[]>([]);
+  const [approvals, setApprovals] = useState<ApiApproval[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
@@ -56,16 +57,37 @@ export function TimeEntriesScreen() {
     return true;
   });
 
+  const approvedKeys = new Set(
+    approvals
+      .filter((a) => a.status === "APPROVED")
+      .map((a) => `${a.employeeId}:${a.weekStart}`),
+  );
+
+  function isWeekApproved(employeeId: string, date: string) {
+    const parts = date.split("-");
+    const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    const day = d.getDay();
+    const diff = day === 0 ? -6 : 1 - day;
+    d.setDate(d.getDate() + diff);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const dayStr = String(d.getDate()).padStart(2, "0");
+    const weekStart = `${y}-${m}-${dayStr}`;
+    return approvedKeys.has(`${employeeId}:${weekStart}`);
+  }
+
   const fetchData = useCallback(async () => {
     try {
       setError(null);
       setLoading(true);
-      const [empData, entryData] = await Promise.all([
+      const [empData, entryData, approvalData] = await Promise.all([
         api.employees.list(),
         api.timeEntries.list(),
+        api.approvals.list(),
       ]);
       setEmployees(empData);
       setEntries(entryData);
+      setApprovals(approvalData);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Failed to load data");
     } finally {
@@ -271,6 +293,7 @@ export function TimeEntriesScreen() {
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => {
           const emp = employeeMap[item.employeeId];
+          const approved = isWeekApproved(item.employeeId, item.date);
           return (
             <View style={styles.card}>
               <View style={styles.cardBody}>
@@ -283,17 +306,21 @@ export function TimeEntriesScreen() {
                 <Text style={styles.hours}>{item.hours}h</Text>
               </View>
               <View style={styles.cardActions}>
-                <Pressable
-                  style={styles.iconButton}
-                  onPress={() => openEdit(item)}
-                >
-                  <Text style={styles.iconText}>✎</Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => handleDelete(item.id)}
-                >
-                  <Text style={styles.iconText}>✕</Text>
-                </Pressable>
+                {!approved && (
+                  <Pressable
+                    style={styles.iconButton}
+                    onPress={() => openEdit(item)}
+                  >
+                    <Text style={styles.iconText}>✎</Text>
+                  </Pressable>
+                )}
+                {!approved && (
+                  <Pressable
+                    onPress={() => handleDelete(item.id)}
+                  >
+                    <Text style={styles.iconText}>✕</Text>
+                  </Pressable>
+                )}
               </View>
             </View>
           );

@@ -67,6 +67,13 @@ export interface UpdateTimeEntryRequest {
   hours: number;
 }
 
+export interface ApiApproval {
+  id: string;
+  employeeId: string;
+  weekStart: string;
+  status: ApprovalStatus;
+}
+
 export interface ApprovalRequest {
   employeeId: string;
   weekStart: string;

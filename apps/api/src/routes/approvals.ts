@@ -49,6 +49,11 @@ async function setApprovalStatus(
   return created;
 }
 
+approvalRoutes.get("/", async (c) => {
+  const all = await db.select().from(approvals);
+  return c.json(all);
+});
+
 approvalRoutes.post("/approve", async (c) => {
   const body = await c.req.json();
 

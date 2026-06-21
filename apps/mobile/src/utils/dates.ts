@@ -3,21 +3,33 @@ export function getWeekStart(date: Date = new Date()): string {
   const day = d.getDay();
   const diff = day === 0 ? -6 : 1 - day;
   d.setDate(d.getDate() + diff);
-  return d.toISOString().slice(0, 10);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const dayStr = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${dayStr}`;
 }
 
 export function getWeekEnd(weekStart: string): string {
-  const d = new Date(`${weekStart}T00:00:00`);
+  const parts = weekStart.split("-");
+  const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
   d.setDate(d.getDate() + 6);
-  return d.toISOString().slice(0, 10);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const dayStr = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${dayStr}`;
 }
 
 export function getToday(): string {
-  return new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
 }
 
 export function formatDisplayDate(dateString: string): string {
-  const d = new Date(`${dateString}T00:00:00`);
+  const parts = dateString.split("-");
+  const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
   return d.toLocaleDateString("en-US", {
     weekday: "short",
     month: "short",
@@ -26,7 +38,8 @@ export function formatDisplayDate(dateString: string): string {
 }
 
 export function formatDisplayWeek(weekStart: string): string {
-  const start = new Date(`${weekStart}T00:00:00`);
+  const parts = weekStart.split("-");
+  const start = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
   const end = new Date(start);
   end.setDate(end.getDate() + 6);
 
