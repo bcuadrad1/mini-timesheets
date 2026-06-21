@@ -139,7 +139,8 @@ export function TimeEntriesScreen() {
     setEntryEmployeeId(entry.employeeId);
     setEntryDate(entry.date);
     setEntryHours(String(entry.hours));
-    setEmployeeSearch("");
+    const emp = employeeMap[entry.employeeId];
+    setEmployeeSearch(emp ? `${emp.firstName} ${emp.lastName}` : "");
     clearForm();
     setModalVisible(true);
   }
