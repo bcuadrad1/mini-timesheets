@@ -12,6 +12,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { api } from "../api/client";
 import { LoadingState } from "../components/LoadingState";
@@ -137,13 +138,21 @@ export function EmployeesScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.searchContainer}>
-        <TextInput
-          style={styles.searchInput}
-          placeholder={t.employee.searchPlaceholder}
-          placeholderTextColor={colors.textDisabled}
-          value={search}
-          onChangeText={setSearch}
-        />
+        <View style={styles.searchRow}>
+          <TextInput
+            style={styles.searchInput}
+            placeholder={t.employee.searchPlaceholder}
+            placeholderTextColor={colors.textDisabled}
+            value={search}
+            onChangeText={setSearch}
+          />
+          <Pressable
+            style={[styles.clearButton, search === "" && styles.clearButtonHidden]}
+            onPress={() => setSearch("")}
+          >
+            <Ionicons name="close-circle" size={16} color={colors.textDisabled} />
+          </Pressable>
+        </View>
         <Pressable
           style={[
             styles.filterToggle,
@@ -280,16 +289,30 @@ const styles = StyleSheet.create({
     paddingBottom: 4,
     gap: 8,
   },
+  searchRow: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    backgroundColor: colors.white,
+  },
   searchInput: {
     flex: 1,
-    backgroundColor: colors.white,
-    borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 15,
     color: colors.text,
-    borderWidth: 1,
-    borderColor: colors.border,
+  },
+  clearButton: {
+    width: 32,
+    height: 32,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  clearButtonHidden: {
+    opacity: 0,
   },
   filterToggle: {
     paddingHorizontal: 14,
