@@ -137,6 +137,21 @@ timeEntryRoutes.put("/:id", async (c) => {
     return apiError(c, "WEEK_APPROVED", 409);
   }
 
+  const existingDuplicate = await db
+    .select()
+    .from(timeEntries)
+    .where(
+      and(
+        eq(timeEntries.employeeId, result.data.employeeId),
+        eq(timeEntries.date, result.data.date)
+      )
+    )
+    .limit(1);
+
+  if (existingDuplicate[0] && existingDuplicate[0].id !== id) {
+    return apiError(c, "DUPLICATE_ENTRY", 409);
+  }
+
   const now = new Date();
 
   await db
