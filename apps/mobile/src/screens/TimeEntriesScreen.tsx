@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useState } from "react";
+import { colors } from "../theme/colors";
 import {
   ActivityIndicator,
   Alert,
@@ -109,7 +110,7 @@ export function TimeEntriesScreen() {
           onPress={openCreate}
           style={{ marginRight: 16 }}
         >
-          <Text style={{ fontSize: 24, color: "#2563eb", fontWeight: "700" }}>
+          <Text style={{ fontSize: 24, color: colors.primary, fontWeight: "700" }}>
             +
           </Text>
         </Pressable>
@@ -220,7 +221,7 @@ export function TimeEntriesScreen() {
         <TextInput
           style={styles.searchInput}
           placeholder={t.timeEntry.searchPlaceholder}
-          placeholderTextColor="#9ca3af"
+          placeholderTextColor={colors.textDisabled}
           value={search}
           onChangeText={setSearch}
         />
@@ -310,7 +311,7 @@ export function TimeEntriesScreen() {
                     style={styles.iconButton}
                     onPress={() => openEdit(item)}
                   >
-                    <Ionicons name="create-outline" size={18} color="#6b7280" />
+                    <Ionicons name="create-outline" size={18} color={colors.textTertiary} />
                   </Pressable>
                 )}
                 {!approved && (
@@ -318,7 +319,7 @@ export function TimeEntriesScreen() {
                     style={styles.iconButton}
                     onPress={() => handleDelete(item.id)}
                   >
-                    <Ionicons name="trash-outline" size={18} color="#6b7280" />
+                    <Ionicons name="trash-outline" size={18} color={colors.textTertiary} />
                   </Pressable>
                 )}
               </View>
@@ -329,7 +330,7 @@ export function TimeEntriesScreen() {
 
       {loading && (
         <View style={styles.loadingOverlay}>
-          <ActivityIndicator size="large" color="#2563eb" />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       )}
 
@@ -364,7 +365,7 @@ export function TimeEntriesScreen() {
                       setEntryEmployeeId("");
                     }}
                   >
-                    <Ionicons name="close-circle" size={16} color="#9ca3af" />
+                    <Ionicons name="close-circle" size={16} color={colors.textDisabled} />
                   </Pressable>
                 </View>
                 <ScrollView
@@ -448,7 +449,7 @@ export function TimeEntriesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f3f4f6",
+    backgroundColor: colors.background,
   },
   searchRow: {
     flexDirection: "row",
@@ -460,42 +461,42 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 15,
-    color: "#111827",
+    color: colors.text,
     borderWidth: 1,
-    borderColor: "#d1d5db",
+    borderColor: colors.border,
   },
   chevronButton: {
     width: 36,
     height: 36,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#d1d5db",
-    backgroundColor: "#fff",
+    borderColor: colors.border,
+    backgroundColor: colors.white,
     justifyContent: "center",
     alignItems: "center",
   },
   chevronIcon: {
     fontSize: 10,
-    color: "#6b7280",
+    color: colors.textTertiary,
   },
   allButton: {
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#d1d5db",
-    backgroundColor: "#fff",
+    borderColor: colors.border,
+    backgroundColor: colors.white,
     justifyContent: "center",
   },
   allButtonText: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#374151",
+    color: colors.textSecondary,
   },
   dropdownBackdrop: {
     position: "absolute",
@@ -508,12 +509,12 @@ const styles = StyleSheet.create({
   dropdown: {
     marginHorizontal: 16,
     marginTop: 60,
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
     borderRadius: 10,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: "#e5e7eb",
-    shadowColor: "#000",
+    borderColor: colors.borderLight,
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.1,
     shadowRadius: 8,
@@ -524,28 +525,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#f3f4f6",
+    borderBottomColor: colors.background,
   },
   dropdownItemSelected: {
     backgroundColor: "#eff6ff",
   },
   dropdownItemText: {
     fontSize: 15,
-    color: "#374151",
+    color: colors.textSecondary,
   },
   dropdownItemTextSelected: {
-    color: "#2563eb",
+    color: colors.primary,
     fontWeight: "600",
   },
   card: {
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
     marginHorizontal: 16,
     marginTop: 12,
     borderRadius: 12,
     padding: 16,
     flexDirection: "row",
     alignItems: "center",
-    shadowColor: "#000",
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 3,
@@ -557,16 +558,16 @@ const styles = StyleSheet.create({
   employeeName: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#111827",
+    color: colors.text,
   },
   date: {
     fontSize: 14,
-    color: "#6b7280",
+    color: colors.textTertiary,
     marginTop: 2,
   },
   hours: {
     fontSize: 13,
-    color: "#2563eb",
+    color: colors.primary,
     fontWeight: "700",
     marginTop: 2,
   },
@@ -579,7 +580,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 8,
-    backgroundColor: "#f3f4f6",
+    backgroundColor: colors.background,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -587,15 +588,15 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.6)",
+    backgroundColor: colors.loadingOverlay,
   },
   modalOverlay: {
     flex: 1,
     justifyContent: "flex-end",
-    backgroundColor: "rgba(0,0,0,0.4)",
+    backgroundColor: colors.overlay,
   },
   modalContent: {
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 24,
@@ -605,18 +606,18 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#111827",
+    color: colors.text,
     marginBottom: 16,
   },
   fieldLabel: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#374151",
+    color: colors.textSecondary,
     marginBottom: 8,
   },
   fieldError: {
     fontSize: 12,
-    color: "#dc2626",
+    color: colors.danger,
     marginTop: -8,
     marginBottom: 16,
   },
@@ -627,9 +628,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#d1d5db",
+    borderColor: colors.border,
     borderRadius: 8,
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
     marginBottom: 4,
   },
   employeeFilterInput: {
@@ -637,7 +638,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     fontSize: 14,
-    color: "#111827",
+    color: colors.text,
   },
   clearButton: {
     width: 32,
@@ -651,25 +652,25 @@ const styles = StyleSheet.create({
   employeePicker: {
     height: 140,
     borderWidth: 1,
-    borderColor: "#d1d5db",
+    borderColor: colors.border,
     borderRadius: 8,
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
   },
   employeeRow: {
     paddingHorizontal: 12,
     paddingVertical: 10,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#e5e7eb",
+    borderBottomColor: colors.borderLight,
   },
   employeeRowSelected: {
-    backgroundColor: "#2563eb",
+    backgroundColor: colors.primary,
   },
   employeeRowText: {
     fontSize: 15,
-    color: "#111827",
+    color: colors.text,
   },
   employeeRowTextSelected: {
-    color: "#fff",
+    color: colors.white,
   },
   modalActions: {
     flexDirection: "row",
@@ -681,22 +682,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 8,
-    backgroundColor: "#f3f4f6",
+    backgroundColor: colors.background,
   },
   cancelText: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#374151",
+    color: colors.textSecondary,
   },
   saveButton: {
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 8,
-    backgroundColor: "#2563eb",
+    backgroundColor: colors.primary,
   },
   saveText: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#fff",
+    color: colors.white,
   },
 });

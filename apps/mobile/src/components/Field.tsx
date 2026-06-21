@@ -1,4 +1,5 @@
 import { StyleSheet, Text, TextInput, View } from "react-native";
+import { colors } from "../theme/colors";
 
 interface FieldProps {
   label: string;
@@ -46,29 +47,29 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#374151",
+    color: colors.textSecondary,
     marginBottom: 6,
   },
   input: {
     borderWidth: 1,
-    borderColor: "#d1d5db",
+    borderColor: colors.border,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 16,
-    color: "#111827",
-    backgroundColor: "#fff",
+    color: colors.text,
+    backgroundColor: colors.white,
   },
   inputDisabled: {
-    backgroundColor: "#f3f4f6",
-    color: "#9ca3af",
+    backgroundColor: colors.background,
+    color: colors.textDisabled,
   },
   inputError: {
-    borderColor: "#dc2626",
+    borderColor: colors.danger,
   },
   error: {
     fontSize: 12,
-    color: "#dc2626",
+    color: colors.danger,
     marginTop: 4,
   },
 });

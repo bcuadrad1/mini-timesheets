@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { StatusBar } from "expo-status-bar";
 import { NavigationContainer } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { colors } from "./src/theme/colors";
 import { Ionicons } from "@expo/vector-icons";
 import { I18nProvider, useT, useLocale } from "./src/i18n/context";
 import { setApiLocale } from "./src/api/client";
@@ -24,7 +25,7 @@ function AppContent() {
       <StatusBar style="auto" />
       <Tab.Navigator
         screenOptions={{
-          tabBarActiveTintColor: "#2563eb",
+          tabBarActiveTintColor: colors.primary,
         }}
       >
         <Tab.Screen

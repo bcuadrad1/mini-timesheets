@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { colors } from "../theme/colors";
 import {
   ActivityIndicator,
   Alert,
@@ -121,7 +122,7 @@ export function WeeklySummaryScreen() {
 
       {loading && (
         <View style={styles.loadingOverlay}>
-          <ActivityIndicator size="large" color="#2563eb" />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       )}
     </View>
@@ -216,7 +217,7 @@ function SummaryCard({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f3f4f6",
+    backgroundColor: colors.background,
   },
   weekNav: {
     flexDirection: "row",
@@ -224,18 +225,18 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: 16,
     paddingVertical: 14,
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
     borderBottomWidth: 1,
-    borderBottomColor: "#e5e7eb",
+    borderBottomColor: colors.borderLight,
   },
   navArrow: {
     fontSize: 22,
     fontWeight: "700",
-    color: "#2563eb",
+    color: colors.primary,
     paddingHorizontal: 8,
   },
   navArrowDisabled: {
-    color: "#d1d5db",
+    color: colors.border,
   },
   weekCenter: {
     alignItems: "center",
@@ -244,26 +245,26 @@ const styles = StyleSheet.create({
   weekLabel: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#374151",
+    color: colors.textSecondary,
   },
   thisWeekButton: {
     paddingHorizontal: 10,
     paddingVertical: 3,
     borderRadius: 6,
-    backgroundColor: "#2563eb",
+    backgroundColor: colors.primary,
   },
   thisWeekText: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#fff",
+    color: colors.white,
   },
   card: {
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
     marginHorizontal: 16,
     marginTop: 12,
     borderRadius: 12,
     padding: 16,
-    shadowColor: "#000",
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 3,
@@ -271,8 +272,8 @@ const styles = StyleSheet.create({
   },
   cardInactive: {
     borderLeftWidth: 3,
-    borderLeftColor: "rgba(220, 38, 38, 0.2)",
-    backgroundColor: "rgba(220, 38, 38, 0.03)",
+    borderLeftColor: colors.inactiveBorder,
+    backgroundColor: colors.inactiveBg,
   },
   cardHeader: {
     flexDirection: "row",
@@ -283,18 +284,18 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 17,
     fontWeight: "600",
-    color: "#111827",
+    color: colors.text,
   },
   rate: {
     fontSize: 13,
-    color: "#6b7280",
+    color: colors.textTertiary,
     marginTop: 2,
   },
   statusBadge: {
     paddingHorizontal: 10,
     paddingVertical: 3,
     borderRadius: 12,
-    backgroundColor: "#f3f4f6",
+    backgroundColor: colors.background,
   },
   statusApproved: {
     backgroundColor: "#d1fae5",
@@ -308,7 +309,7 @@ const styles = StyleSheet.create({
   statusText: {
     fontSize: 11,
     fontWeight: "700",
-    color: "#374151",
+    color: colors.textSecondary,
   },
   stats: {
     flexDirection: "row",
@@ -320,23 +321,23 @@ const styles = StyleSheet.create({
   statValue: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#111827",
+    color: colors.text,
   },
   statLabel: {
     fontSize: 12,
-    color: "#6b7280",
+    color: colors.textTertiary,
     marginTop: 2,
   },
   pay: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#059669",
+    color: colors.success,
   },
   actions: {
     flexDirection: "row",
     gap: 8,
     borderTopWidth: 1,
-    borderTopColor: "#f3f4f6",
+    borderTopColor: colors.background,
     paddingTop: 12,
   },
   actionButton: {
@@ -350,33 +351,33 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   approveButton: {
-    backgroundColor: "#059669",
+    backgroundColor: colors.success,
   },
   approveButtonMuted: {
     backgroundColor: "#3d7a5a64",
   },
   approveText: {
-    color: "#fff",
+    color: colors.white,
   },
   rejectButton: {
-    backgroundColor: "#dc2626",
+    backgroundColor: colors.danger,
   },
   rejectButtonDisabled: {
     backgroundColor: "#f2b2b2",
   },
   rejectText: {
-    color: "#fff",
+    color: colors.white,
   },
   actionButtonMuted: {
-    backgroundColor: "#6b7280",
+    backgroundColor: colors.textTertiary,
   },
   actionTextMuted: {
-    color: "#9ca3af",
+    color: colors.textDisabled,
   },
   loadingOverlay: {
     ...StyleSheet.absoluteFill,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.6)",
+    backgroundColor: colors.loadingOverlay,
   },
 });

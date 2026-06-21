@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useState } from "react";
+import { colors } from "../theme/colors";
 import {
   ActivityIndicator,
   Alert,
@@ -73,7 +74,7 @@ export function EmployeesScreen() {
           onPress={openCreate}
           style={{ marginRight: 16 }}
         >
-          <Text style={{ fontSize: 24, color: "#2563eb", fontWeight: "700" }}>
+          <Text style={{ fontSize: 24, color: colors.primary, fontWeight: "700" }}>
             +
           </Text>
         </Pressable>
@@ -141,7 +142,7 @@ export function EmployeesScreen() {
         <TextInput
           style={styles.searchInput}
           placeholder={t.employee.searchPlaceholder}
-          placeholderTextColor="#9ca3af"
+          placeholderTextColor={colors.textDisabled}
           value={search}
           onChangeText={setSearch}
         />
@@ -185,7 +186,7 @@ export function EmployeesScreen() {
               </Text>
               <Text style={[
                 styles.status,
-                item.deactivatedAt ? { color: "#rgba(228, 37, 37, 0.59)" } : { color: "#059669" }]
+                item.deactivatedAt ? { color: "#rgba(228, 37, 37, 0.59)" } : { color: colors.success }]
               }>
                 {item.deactivatedAt ? t.employee.inactive : t.employee.active}
               </Text>
@@ -196,7 +197,7 @@ export function EmployeesScreen() {
                 style={styles.iconButton}
                 onPress={() => openEdit(item)}
               >
-                <Ionicons name="create-outline" size={18} color="#6b7280" />
+                <Ionicons name="create-outline" size={18} color={colors.textTertiary} />
               </Pressable>
               <Pressable
                 style={styles.iconButton}
@@ -205,7 +206,7 @@ export function EmployeesScreen() {
                 <Ionicons
                   name={item.deactivatedAt ? "checkmark-circle-outline" : "close-circle-outline"}
                   size={18}
-                  color="#6b7280"
+                  color={colors.textTertiary}
                 />
               </Pressable>
             </View>
@@ -215,7 +216,7 @@ export function EmployeesScreen() {
 
       {loading && (
         <View style={styles.loadingOverlay}>
-          <ActivityIndicator size="large" color="#2563eb" />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       )}
 
@@ -270,7 +271,7 @@ export function EmployeesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f3f4f6",
+    backgroundColor: colors.background,
   },
   searchContainer: {
     flexDirection: "row",
@@ -281,68 +282,68 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 15,
-    color: "#111827",
+    color: colors.text,
     borderWidth: 1,
-    borderColor: "#d1d5db",
+    borderColor: colors.border,
   },
   filterToggle: {
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#d1d5db",
-    backgroundColor: "#fff",
+    borderColor: colors.border,
+    backgroundColor: colors.white,
     justifyContent: "center",
   },
   filterToggleActive: {
-    backgroundColor: "#2563eb",
-    borderColor: "#2563eb",
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   filterToggleText: {
     fontSize: 13,
     fontWeight: "600",
-    color: "#374151",
+    color: colors.textSecondary,
   },
   filterToggleTextActive: {
-    color: "#fff",
+    color: colors.white,
   },
   langToggle: {
     paddingHorizontal: 10,
     paddingVertical: 10,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#d1d5db",
-    backgroundColor: "#fff",
+    borderColor: colors.border,
+    backgroundColor: colors.white,
     justifyContent: "center",
     minWidth: 40,
     alignItems: "center",
   },
   langToggleActive: {
-    backgroundColor: "#2563eb",
-    borderColor: "#2563eb",
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   langToggleText: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#374151",
+    color: colors.textSecondary,
   },
   langToggleTextActive: {
-    color: "#fff",
+    color: colors.white,
   },
   card: {
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
     marginHorizontal: 16,
     marginTop: 12,
     borderRadius: 12,
     padding: 16,
     flexDirection: "row",
     alignItems: "center",
-    shadowColor: "#000",
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 3,
@@ -350,8 +351,8 @@ const styles = StyleSheet.create({
   },
   cardInactive: {
     borderLeftWidth: 3,
-    borderLeftColor: "rgba(220, 38, 38, 0.2)",
-    backgroundColor: "rgba(220, 38, 38, 0.03)",
+    borderLeftColor: colors.inactiveBorder,
+    backgroundColor: colors.inactiveBg,
   },
   cardBody: {
     flex: 1,
@@ -359,16 +360,16 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 17,
     fontWeight: "600",
-    color: "#111827",
+    color: colors.text,
   },
   rate: {
     fontSize: 14,
-    color: "#6b7280",
+    color: colors.textTertiary,
     marginTop: 2,
   },
   status: {
     fontSize: 12,
-    color: "#9ca3af",
+    color: colors.textDisabled,
     marginTop: 2,
   },
   cardActions: {
@@ -380,7 +381,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 8,
-    backgroundColor: "#f3f4f6",
+    backgroundColor: colors.background,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -388,15 +389,15 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.6)",
+    backgroundColor: colors.loadingOverlay,
   },
   modalOverlay: {
     flex: 1,
     justifyContent: "flex-end",
-    backgroundColor: "rgba(0,0,0,0.4)",
+    backgroundColor: colors.overlay,
   },
   modalContent: {
-    backgroundColor: "#fff",
+    backgroundColor: colors.white,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 24,
@@ -405,7 +406,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#111827",
+    color: colors.text,
     marginBottom: 20,
   },
   modalActions: {
@@ -418,22 +419,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 8,
-    backgroundColor: "#f3f4f6",
+    backgroundColor: colors.background,
   },
   cancelText: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#374151",
+    color: colors.textSecondary,
   },
   saveButton: {
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 8,
-    backgroundColor: "#2563eb",
+    backgroundColor: colors.primary,
   },
   saveText: {
     fontSize: 15,
     fontWeight: "600",
-    color: "#fff",
+    color: colors.white,
   },
 });

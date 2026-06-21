@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useT } from "../i18n/context";
+import { colors } from "../theme/colors";
 
 interface ErrorMessageProps {
   message: string;
@@ -32,12 +33,12 @@ const styles = StyleSheet.create({
   icon: {
     fontSize: 40,
     fontWeight: "bold",
-    color: "#dc2626",
+    color: colors.danger,
     marginBottom: 12,
   },
   message: {
     fontSize: 16,
-    color: "#6b7280",
+    color: colors.textTertiary,
     textAlign: "center",
     marginBottom: 16,
   },
@@ -45,7 +46,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 10,
     borderRadius: 8,
-    backgroundColor: "#2563eb",
+    backgroundColor: colors.primary,
   },
   retryText: {
     color: "#fff",
