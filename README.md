@@ -2,6 +2,8 @@
 
 Monorepo for a mini time-tracking app — Hono/Drizzle/SQLite API backend + Expo/React Native mobile frontend.
 
+Built as a take-home assessment demonstrating a shared TypeScript package, REST API, mobile client, approval workflow, overtime calculations, localization, and automated testing.
+
 ## Structure
 
 ```
@@ -13,10 +15,20 @@ mini-timesheets/
     shared/       Shared Zod schemas, types, calculations, date utils, i18n
 ```
 
+## Features
+
+- **Employee management** — Create, edit, list, deactivate/reactivate employees
+- **Time entry tracking** — Create, edit, delete time entries per employee per day (0.25–24h); auto-rejects duplicates on `(employeeId, date)`
+- **Weekly summary** — Per-employee weekly totals with overtime calculation (>40h at 1.5× rate) and approval status
+- **Weekly approval** — Approve or reject an employee's week; approved weeks lock all time entries in that Mon–Sun range (create/edit/delete blocked); rejected weeks remain editable
+- **i18n** — English and Spanish UI, toggled in-app; API error responses respect `Accept-Language` header
+- **Validation** — Zod schemas on the API; future dates, out-of-range hours, missing fields, and inactive employees rejected server-side
+
 ## Prerequisites
 
 - Node.js >= 20
 - pnpm >= 11
+- Expo Go (iOS/Android) or a development build for the mobile app
 
 ## Setup
 
@@ -28,34 +40,68 @@ pnpm install
 
 ```sh
 cd apps/api
-pnpm db:generate    # Generate Drizzle migrations
-pnpm db:migrate     # Apply migrations (creates sqlite.db)
+pnpm db:migrate     # Creates sqlite.db with tables
 ```
 
-The repo includes a pre-populated `sqlite.db` with sample employees, time entries, and approvals. To start fresh, delete `apps/api/sqlite.db` and run migrations — the database will be empty.
+`sqlite.db` is ignored by Git and is created locally by running migrations. After migrations, the database is empty. Add employees and time entries through the mobile app or API.
+
+If you modify the schema, regenerate migrations with `pnpm db:generate` before running `pnpm db:migrate`.
+
+### Environment
+
+| Variable | Default | Description |
+|---|---|---|
+| `BETTER_SQLITE3_DB` | `./sqlite.db` | SQLite database file path; overridden to `./test.sqlite.db` during tests |
 
 ## Development
 
-```sh
-pnpm dev            # Starts API + mobile (iOS)
-pnpm ios            # Same as above
-pnpm android        # API + Android
-```
-
-Or run individually:
+Run the API alone (no mobile client):
 
 ```sh
-pnpm --filter api dev       # API on http://localhost:3000
-pnpm --filter mobile ios    # Expo iOS
+pnpm --filter api dev            # http://localhost:3000
 ```
+
+Start everything together:
+
+```sh
+pnpm dev            # API + Expo iOS
+pnpm ios            # same as above
+pnpm android        # API + Expo Android
+```
+
+Start the mobile client separately (while the API is already running):
+
+```sh
+pnpm --filter mobile ios         # Expo iOS
+pnpm --filter mobile android     # Expo Android
+pnpm --filter mobile start       # Expo dev server (scan QR with Expo Go)
+```
+
+## Mobile
+
+Three bottom-tab screens:
+
+- **Employees** — List, search, add, edit, deactivate/reactivate employees; EN/ES locale toggle
+- **Time Entries** — List, search, add, edit, delete time entries; approved-week entries are hidden from edit/delete
+- **Weekly Summary** — Week-navigable summary per employee with total/overtime/pay, approval status badge, approve/reject buttons
 
 ## Testing
 
 ```sh
-pnpm test             # Runs all tests
-pnpm --filter api test      # API tests (vitest)
-pnpm --filter shared test   # Shared package tests
+pnpm test                   # All tests
+pnpm --filter api test      # API integration tests (vitest)
+pnpm --filter shared test   # Shared package unit tests (vitest)
 ```
+
+### Test Coverage
+
+| Area | Tests | What's covered |
+|---|---|---|
+| Shared calculations | 4 | Regular/overtime hours and pay at various hour values (exact 40, over 40, under 40, decimal) |
+| Approval locking | 1 | Edit and delete are blocked (409 WEEK_APPROVED) after a week is approved |
+| Validation | 4 | Duplicate entry rejection (409), inactive employee blocks creation (400), rejected week allows editing (200), Spanish i18n error message |
+
+Tests use an isolated `test.sqlite.db` — no interference with the development database.
 
 ## API Endpoints
 
@@ -77,7 +123,9 @@ pnpm --filter shared test   # Shared package tests
 
 ### Approval Locking
 
-Once a week is approved for an employee, time entries falling within that Monday-Sunday week cannot be created, edited, or deleted. Other weeks for the same employee remain editable.
+Once a week is **approved** for an employee, time entries falling within that Monday–Sunday range cannot be created, edited, or deleted. Other weeks for the same employee remain editable.
+
+**Rejected** weeks do **not** lock entries — they can still be edited or deleted, allowing the employee to correct their hours and request re-approval.
 
 ## Shared Package (`@mini-timesheets/shared`)
 
