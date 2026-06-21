@@ -14,8 +14,6 @@ export default function App() {
       <StatusBar style="auto" />
       <Tab.Navigator
         screenOptions={{
-          headerStyle: { backgroundColor: "#2563eb" },
-          headerTintColor: "#fff",
           tabBarActiveTintColor: "#2563eb",
         }}
       >

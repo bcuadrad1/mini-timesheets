@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
   Pressable,
   StyleSheet,
@@ -61,7 +62,9 @@ export function WeeklySummaryScreen() {
       await api.approvals.approve({ employeeId, weekStart });
       fetchSummaries();
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Failed to approve");
+      const message =
+        e instanceof Error ? e.message : "Failed to approve";
+      Alert.alert("Error", message);
     }
   }
 
@@ -70,7 +73,9 @@ export function WeeklySummaryScreen() {
       await api.approvals.reject({ employeeId, weekStart });
       fetchSummaries();
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Failed to reject");
+      const message =
+        e instanceof Error ? e.message : "Failed to reject";
+      Alert.alert("Error", message);
     }
   }
 

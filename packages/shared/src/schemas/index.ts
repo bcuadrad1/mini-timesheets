@@ -10,7 +10,12 @@ export const timeEntrySchema = z.object({
   employeeId: z.string().min(1),
   date: z.string().refine(
     (value) => {
-      const entryDate = new Date(value);
+      const parts = value.split("-");
+      const entryDate = new Date(
+        Number(parts[0]),
+        Number(parts[1]) - 1,
+        Number(parts[2]),
+      );
       const today = new Date();
 
       entryDate.setHours(0, 0, 0, 0);

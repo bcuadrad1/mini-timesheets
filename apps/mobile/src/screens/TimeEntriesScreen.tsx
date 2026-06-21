@@ -1,15 +1,18 @@
-import { useCallback, useState } from "react";
+import { useCallback, useLayoutEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
+  Dimensions,
   FlatList,
   Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { api } from "../api/client";
 import { LoadingState } from "../components/LoadingState";
 import { ErrorMessage } from "../components/ErrorMessage";
@@ -27,22 +30,31 @@ export function TimeEntriesScreen() {
   const [entryEmployeeId, setEntryEmployeeId] = useState("");
   const [entryDate, setEntryDate] = useState("");
   const [entryHours, setEntryHours] = useState("");
+  const [employeeSearch, setEmployeeSearch] = useState("");
+  const [errors, setErrors] = useState<{
+    employee?: string;
+    date?: string;
+    hours?: string;
+  }>({});
   const [search, setSearch] = useState("");
-  const [showAll, setShowAll] = useState(false);
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState<string | null>(null);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const employeeMap = Object.fromEntries(
     employees.map((e) => [e.id, e]),
   );
 
-  const filtered = search
-    ? entries.filter((entry) => {
-        const emp = employeeMap[entry.employeeId];
-        const name = emp
-          ? `${emp.firstName} ${emp.lastName}`.toLowerCase()
-          : "";
-        return name.includes(search.toLowerCase());
-      })
-    : entries;
+  const filtered = entries.filter((entry) => {
+    if (selectedEmployeeId && entry.employeeId !== selectedEmployeeId) return false;
+    if (search) {
+      const emp = employeeMap[entry.employeeId];
+      const name = emp
+        ? `${emp.firstName} ${emp.lastName}`.toLowerCase()
+        : "";
+      if (!name.includes(search.toLowerCase())) return false;
+    }
+    return true;
+  });
 
   const fetchData = useCallback(async () => {
     try {
@@ -67,13 +79,36 @@ export function TimeEntriesScreen() {
     }, [fetchData])
   );
 
+  const navigation = useNavigation();
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <Pressable
+          onPress={openCreate}
+          style={{ marginRight: 16 }}
+        >
+          <Text style={{ fontSize: 24, color: "#2563eb", fontWeight: "700" }}>
+            +
+          </Text>
+        </Pressable>
+      ),
+    });
+  }, [navigation]);
+
   if (employees.length === 0 && loading) return <LoadingState />;
 
   function openCreate() {
     setEditingEntry(null);
     setEntryEmployeeId(employees[0]?.id ?? "");
-    setEntryDate(new Date().toISOString().slice(0, 10));
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    setEntryDate(`${y}-${m}-${d}`);
     setEntryHours("");
+    setEmployeeSearch("");
+    clearForm();
     setModalVisible(true);
   }
 
@@ -82,10 +117,53 @@ export function TimeEntriesScreen() {
     setEntryEmployeeId(entry.employeeId);
     setEntryDate(entry.date);
     setEntryHours(String(entry.hours));
+    setEmployeeSearch("");
+    clearForm();
     setModalVisible(true);
   }
 
+  function validate(): boolean {
+    const newErrors: typeof errors = {};
+
+    if (!entryEmployeeId) {
+      newErrors.employee = "Select an employee";
+    }
+
+    if (!entryDate) {
+      newErrors.date = "Date is required";
+    } else {
+      const parts = entryDate.split("-");
+      const entry = new Date(
+        Number(parts[0]),
+        Number(parts[1]) - 1,
+        Number(parts[2]),
+      );
+      const today = new Date();
+      entry.setHours(0, 0, 0, 0);
+      today.setHours(0, 0, 0, 0);
+      if (entry > today) {
+        newErrors.date = "Date cannot be in the future";
+      }
+    }
+
+    const hours = parseFloat(entryHours);
+    if (!entryHours || isNaN(hours)) {
+      newErrors.hours = "Hours is required";
+    } else if (hours < 0.25 || hours > 24) {
+      newErrors.hours = "Hours must be between 0.25 and 24";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  }
+
+  function clearForm() {
+    setErrors({});
+  }
+
   async function handleSave() {
+    if (!validate()) return;
+
     try {
       const data = {
         employeeId: entryEmployeeId,
@@ -100,9 +178,12 @@ export function TimeEntriesScreen() {
       }
 
       setModalVisible(false);
+      clearForm();
       fetchData();
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Failed to save time entry");
+      const message =
+        e instanceof Error ? e.message : "Failed to save time entry";
+      Alert.alert("Error", message);
     }
   }
 
@@ -111,7 +192,9 @@ export function TimeEntriesScreen() {
       await api.timeEntries.delete(id);
       fetchData();
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Failed to delete time entry");
+      const message =
+        e instanceof Error ? e.message : "Failed to delete time entry";
+      Alert.alert("Error", message);
     }
   }
 
@@ -127,26 +210,64 @@ export function TimeEntriesScreen() {
           value={search}
           onChangeText={setSearch}
         />
-        <Pressable
-          style={[
-            styles.filterToggle,
-            showAll && styles.filterToggleActive,
-          ]}
-          onPress={() => setShowAll((v) => !v)}
-        >
-          <Text
-            style={[
-              styles.filterToggleText,
-              showAll && styles.filterToggleTextActive,
-            ]}
+          <Pressable
+            style={styles.chevronButton}
+            onPress={() => setDropdownOpen((v) => !v)}
           >
-            All
-          </Text>
+            <Text style={styles.chevronIcon}>
+              {dropdownOpen ? "▲" : "▼"}
+            </Text>
+          </Pressable>
+          <Pressable
+            style={styles.allButton}
+            onPress={() => {
+              setSelectedEmployeeId(null);
+              setSearch("");
+            }}
+          >
+            <Text style={styles.allButtonText}>All</Text>
+          </Pressable>
+        </View>
+
+      {dropdownOpen && (
+        <Pressable
+          style={styles.dropdownBackdrop}
+          onPress={() => setDropdownOpen(false)}
+        >
+          <View style={styles.dropdown}>
+            <ScrollView>
+              {employees.map((emp) => (
+              <Pressable
+                key={emp.id}
+                style={[
+                  styles.dropdownItem,
+                  selectedEmployeeId === emp.id && styles.dropdownItemSelected,
+                ]}
+                onPress={() => {
+                  setSelectedEmployeeId(
+                    selectedEmployeeId === emp.id ? null : emp.id,
+                  );
+                  setDropdownOpen(false);
+                }}
+              >
+                <Text
+                  style={[
+                    styles.dropdownItemText,
+                    selectedEmployeeId === emp.id &&
+                      styles.dropdownItemTextSelected,
+                  ]}
+                >
+                  {emp.firstName} {emp.lastName}
+                </Text>
+              </Pressable>
+            ))}
+            </ScrollView>
+          </View>
         </Pressable>
-      </View>
+      )}
 
       <FlatList
-        data={showAll ? entries : filtered}
+        data={filtered}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => {
           const emp = employeeMap[item.employeeId];
@@ -179,10 +300,6 @@ export function TimeEntriesScreen() {
         }}
       />
 
-      <Pressable style={styles.fab} onPress={openCreate}>
-        <Text style={styles.fabText}>+</Text>
-      </Pressable>
-
       {loading && (
         <View style={styles.loadingOverlay}>
           <ActivityIndicator size="large" color="#2563eb" />
@@ -193,37 +310,93 @@ export function TimeEntriesScreen() {
         visible={modalVisible}
         animationType="slide"
         transparent
-        onRequestClose={() => setModalVisible(false)}
+        onRequestClose={() => {
+          setModalVisible(false);
+          clearForm();
+        }}
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>
-              {editingEntry ? "Edit Time Entry" : "New Time Entry"}
-            </Text>
-            <Field
-              label="Date"
-              value={entryDate}
-              onChangeText={setEntryDate}
-              placeholder="YYYY-MM-DD"
-            />
-            <Field
-              label="Hours"
-              value={entryHours}
-              onChangeText={setEntryHours}
-              keyboardType="numeric"
-              placeholder="0.25 - 24"
-            />
-            <View style={styles.modalActions}>
-              <Pressable
-                style={styles.cancelButton}
-                onPress={() => setModalVisible(false)}
-              >
-                <Text style={styles.cancelText}>Cancel</Text>
-              </Pressable>
-              <Pressable style={styles.saveButton} onPress={handleSave}>
-                <Text style={styles.saveText}>Save</Text>
-              </Pressable>
-            </View>
+            <ScrollView>
+              <Text style={styles.modalTitle}>
+                {editingEntry ? "Edit Time Entry" : "New Time Entry"}
+              </Text>
+              <Text style={styles.fieldLabel}>Employee</Text>
+              <View style={styles.employeePickerContainer}>
+                <TextInput
+                  style={styles.employeeFilterInput}
+                  placeholder="Search employee..."
+                  value={employeeSearch}
+                  onChangeText={setEmployeeSearch}
+                />
+                <ScrollView
+                  style={styles.employeePicker}
+                  showsVerticalScrollIndicator={true}
+                  nestedScrollEnabled
+                >
+                  {employees
+                    .filter((emp) =>
+                      `${emp.firstName} ${emp.lastName}`
+                        .toLowerCase()
+                        .includes(employeeSearch.toLowerCase()),
+                    )
+                    .map((emp) => (
+                      <Pressable
+                        key={emp.id}
+                        style={[
+                          styles.employeeRow,
+                          entryEmployeeId === emp.id && styles.employeeRowSelected,
+                        ]}
+                        onPress={() => setEntryEmployeeId(emp.id)}
+                      >
+                        <Text
+                          style={[
+                            styles.employeeRowText,
+                            entryEmployeeId === emp.id &&
+                              styles.employeeRowTextSelected,
+                          ]}
+                        >
+                          {emp.firstName} {emp.lastName}
+                        </Text>
+                      </Pressable>
+                    ))}
+                </ScrollView>
+              </View>
+              {errors.employee && (
+                <Text style={styles.fieldError}>{errors.employee}</Text>
+              )}
+              <Field
+                label="Date"
+                value={entryDate}
+                onChangeText={setEntryDate}
+                placeholder="YYYY-MM-DD"
+                error={errors.date}
+              />
+              <Field
+                label="Hours"
+                value={entryHours}
+                onChangeText={(text) =>
+                  setEntryHours(text.replace(/[^0-9.]/g, ""))
+                }
+                keyboardType="decimal-pad"
+                placeholder="0.25 - 24"
+                error={errors.hours}
+              />
+              <View style={styles.modalActions}>
+                <Pressable
+                  style={styles.cancelButton}
+                  onPress={() => {
+                    setModalVisible(false);
+                    clearForm();
+                  }}
+                >
+                  <Text style={styles.cancelText}>Cancel</Text>
+                </Pressable>
+                <Pressable style={styles.saveButton} onPress={handleSave}>
+                  <Text style={styles.saveText}>Save</Text>
+                </Pressable>
+              </View>
+            </ScrollView>
           </View>
         </View>
       </Modal>
@@ -242,6 +415,7 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 4,
     gap: 8,
+    alignItems: "center",
   },
   searchInput: {
     flex: 1,
@@ -254,7 +428,21 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#d1d5db",
   },
-  filterToggle: {
+  chevronButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#d1d5db",
+    backgroundColor: "#fff",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  chevronIcon: {
+    fontSize: 10,
+    color: "#6b7280",
+  },
+  allButton: {
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 10,
@@ -263,17 +451,50 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     justifyContent: "center",
   },
-  filterToggleActive: {
-    backgroundColor: "#2563eb",
-    borderColor: "#2563eb",
-  },
-  filterToggleText: {
+  allButtonText: {
     fontSize: 13,
     fontWeight: "600",
     color: "#374151",
   },
-  filterToggleTextActive: {
-    color: "#fff",
+  dropdownBackdrop: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 100,
+  },
+  dropdown: {
+    marginHorizontal: 16,
+    marginTop: 60,
+    backgroundColor: "#fff",
+    borderRadius: 10,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "#e5e7eb",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 8,
+    maxHeight: 240,
+  },
+  dropdownItem: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#f3f4f6",
+  },
+  dropdownItemSelected: {
+    backgroundColor: "#eff6ff",
+  },
+  dropdownItemText: {
+    fontSize: 15,
+    color: "#374151",
+  },
+  dropdownItemTextSelected: {
+    color: "#2563eb",
+    fontWeight: "600",
   },
   card: {
     backgroundColor: "#fff",
@@ -325,27 +546,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: "#6b7280",
   },
-  fab: {
-    position: "absolute",
-    right: 20,
-    bottom: 20,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: "#2563eb",
-    justifyContent: "center",
-    alignItems: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
-    elevation: 6,
-  },
-  fabText: {
-    color: "#fff",
-    fontSize: 28,
-    lineHeight: 30,
-  },
   loadingOverlay: {
     ...StyleSheet.absoluteFill,
     justifyContent: "center",
@@ -363,12 +563,62 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 20,
     padding: 24,
     paddingBottom: 40,
+    height: Dimensions.get("window").height * 0.66,
   },
   modalTitle: {
     fontSize: 20,
     fontWeight: "700",
     color: "#111827",
-    marginBottom: 20,
+    marginBottom: 16,
+  },
+  fieldLabel: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#374151",
+    marginBottom: 8,
+  },
+  fieldError: {
+    fontSize: 12,
+    color: "#dc2626",
+    marginTop: -8,
+    marginBottom: 16,
+  },
+  employeePickerContainer: {
+    marginBottom: 16,
+  },
+  employeeFilterInput: {
+    borderWidth: 1,
+    borderColor: "#d1d5db",
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    fontSize: 14,
+    color: "#111827",
+    backgroundColor: "#fff",
+    marginBottom: 4,
+  },
+  employeePicker: {
+    maxHeight: 140,
+    borderWidth: 1,
+    borderColor: "#d1d5db",
+    borderRadius: 8,
+    backgroundColor: "#fff",
+  },
+  employeeRow: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "#e5e7eb",
+  },
+  employeeRowSelected: {
+    backgroundColor: "#2563eb",
+  },
+  employeeRowText: {
+    fontSize: 15,
+    color: "#111827",
+  },
+  employeeRowTextSelected: {
+    color: "#fff",
   },
   modalActions: {
     flexDirection: "row",
