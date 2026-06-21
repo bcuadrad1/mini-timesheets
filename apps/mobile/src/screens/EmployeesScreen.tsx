@@ -183,7 +183,10 @@ export function EmployeesScreen() {
               <Text style={styles.rate}>
                 ${item.hourlyRate.toFixed(2)}/hr
               </Text>
-              <Text style={styles.status}>
+              <Text style={[
+                styles.status,
+                item.deactivatedAt ? { color: "#rgba(228, 37, 37, 0.59)" } : { color: "#059669" }]
+              }>
                 {item.deactivatedAt ? t.employee.inactive : t.employee.active}
               </Text>
             </View>
