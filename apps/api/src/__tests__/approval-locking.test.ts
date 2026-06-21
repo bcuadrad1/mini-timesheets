@@ -1,5 +1,21 @@
-import { describe, expect, it } from "vitest";
-import { app } from "../index";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { unlinkSync, existsSync } from "fs";
+import { migrate } from "drizzle-orm/better-sqlite3/migrator";
+import { db, closeDb } from "../db";
+import { app } from "../app";
+
+const TEST_DB = process.env.BETTER_SQLITE3_DB!;
+
+beforeAll(() => {
+  migrate(db, { migrationsFolder: "./drizzle" });
+});
+
+afterAll(() => {
+  closeDb();
+  if (existsSync(TEST_DB)) {
+    unlinkSync(TEST_DB);
+  }
+});
 
 describe("approval locking", () => {
   it("blocks editing and deleting time entries after weekly approval", async () => {
