@@ -140,6 +140,7 @@ function SummaryCard({
   const t = useT();
   const isInactive = summary.status === "INACTIVE";
   const isApproved = summary.approvalStatus === "APPROVED";
+  const isRejected = summary.approvalStatus === "REJECTED";
   const statusInfo = getStatusInfo(summary.approvalStatus, t.summary);
 
   return (
@@ -171,19 +172,40 @@ function SummaryCard({
         <Text style={styles.pay}>{formatCurrency(summary.totalPay)}</Text>
       </View>
 
-      {!isApproved && !isInactive && (
+      {!isInactive && (
         <View style={styles.actions}>
           <Pressable
-            style={styles.approveButton}
-            onPress={() => onApprove(summary.employeeId)}
+            style={[
+              styles.actionButton,
+              isApproved ? styles.approveButtonMuted : styles.approveButton,
+            ]}
+            onPress={() => {
+              if (!isApproved) onApprove(summary.employeeId);
+            }}
           >
-            <Text style={styles.approveText}>{t.summary.approve}</Text>
+            <Text style={[
+              styles.actionText,
+              styles.approveText,
+            ]}>
+              {t.summary.approve}
+            </Text>
           </Pressable>
           <Pressable
-            style={styles.rejectButton}
-            onPress={() => onReject(summary.employeeId)}
+            style={[
+              styles.actionButton,
+              isRejected ? styles.rejectButtonDisabled : styles.rejectButton
+            ]}
+            onPress={() => {
+              if (isRejected) return;
+              onReject(summary.employeeId);
+            }}
           >
-            <Text style={styles.rejectText}>{t.summary.reject}</Text>
+            <Text style={[
+              styles.actionText,
+              styles.rejectText,
+            ]}>
+              {t.summary.reject}
+            </Text>
           </Pressable>
         </View>
       )}
@@ -317,29 +339,39 @@ const styles = StyleSheet.create({
     borderTopColor: "#f3f4f6",
     paddingTop: 12,
   },
-  approveButton: {
+  actionButton: {
     flex: 1,
     paddingVertical: 8,
     borderRadius: 8,
-    backgroundColor: "#059669",
     alignItems: "center",
   },
-  approveText: {
+  actionText: {
     fontSize: 14,
     fontWeight: "700",
+  },
+  approveButton: {
+    backgroundColor: "#059669",
+  },
+  approveButtonMuted: {
+    backgroundColor: "#3d7a5a64",
+  },
+  approveText: {
     color: "#fff",
   },
   rejectButton: {
-    flex: 1,
-    paddingVertical: 8,
-    borderRadius: 8,
     backgroundColor: "#dc2626",
-    alignItems: "center",
+  },
+  rejectButtonDisabled: {
+    backgroundColor: "#f2b2b2",
   },
   rejectText: {
-    fontSize: 14,
-    fontWeight: "700",
     color: "#fff",
+  },
+  actionButtonMuted: {
+    backgroundColor: "#6b7280",
+  },
+  actionTextMuted: {
+    color: "#9ca3af",
   },
   loadingOverlay: {
     ...StyleSheet.absoluteFill,
