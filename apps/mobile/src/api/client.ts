@@ -1,4 +1,5 @@
 import type {
+  ApiApproval,
   ApiEmployee,
   ApiTimeEntry,
   ApiWeeklySummary,

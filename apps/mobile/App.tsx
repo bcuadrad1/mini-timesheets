@@ -2,13 +2,16 @@ import { StatusBar } from "expo-status-bar";
 import { NavigationContainer } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Text } from "react-native";
+import { I18nProvider, useT } from "./src/i18n/context";
 import { EmployeesScreen } from "./src/screens/EmployeesScreen";
 import { TimeEntriesScreen } from "./src/screens/TimeEntriesScreen";
 import { WeeklySummaryScreen } from "./src/screens/WeeklySummaryScreen";
 
 const Tab = createBottomTabNavigator();
 
-export default function App() {
+function AppContent() {
+  const t = useT();
+
   return (
     <NavigationContainer>
       <StatusBar style="auto" />
@@ -21,6 +24,8 @@ export default function App() {
           name="Employees"
           component={EmployeesScreen}
           options={{
+            title: t.employee.title,
+            tabBarLabel: t.employee.title,
             tabBarIcon: () => <Text>👤</Text>,
           }}
         />
@@ -28,7 +33,8 @@ export default function App() {
           name="TimeEntries"
           component={TimeEntriesScreen}
           options={{
-            title: "Time Entries",
+            title: t.timeEntry.title,
+            tabBarLabel: t.timeEntry.title,
             tabBarIcon: () => <Text>⏱</Text>,
           }}
         />
@@ -36,11 +42,20 @@ export default function App() {
           name="WeeklySummary"
           component={WeeklySummaryScreen}
           options={{
-            title: "Summary",
+            title: t.summary.title,
+            tabBarLabel: t.summary.title,
             tabBarIcon: () => <Text>📊</Text>,
           }}
         />
       </Tab.Navigator>
     </NavigationContainer>
+  );
+}
+
+export default function App() {
+  return (
+    <I18nProvider>
+      <AppContent />
+    </I18nProvider>
   );
 }

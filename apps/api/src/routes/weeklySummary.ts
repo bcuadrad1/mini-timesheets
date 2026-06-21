@@ -5,18 +5,9 @@ import { timeEntries } from "../db/schema/timeEntries";
 import { approvals } from "../db/schema/approvals";
 import { and, eq } from "drizzle-orm";
 import { calculateWeeklySummary } from "@mini-timesheets/shared/calculations";
+import { getWeekEnd } from "@mini-timesheets/shared/dates";
 
 export const weeklySummaryRoutes = new Hono();
-
-function getWeekEnd(weekStart: string) {
-  const parts = weekStart.split("-");
-  const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-  date.setDate(date.getDate() + 6);
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
 
 weeklySummaryRoutes.get("/", async (c) => {
   const weekStart = c.req.query("weekStart");

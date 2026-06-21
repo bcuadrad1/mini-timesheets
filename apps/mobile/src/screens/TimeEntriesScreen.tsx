@@ -18,9 +18,12 @@ import { LoadingState } from "../components/LoadingState";
 import { ErrorMessage } from "../components/ErrorMessage";
 import { Field } from "../components/Field";
 import type { ApiApproval, ApiEmployee, ApiTimeEntry } from "../types/api";
-import { formatDisplayDate } from "../utils/dates";
+import { formatDisplayDate, getWeekStart } from "../utils/dates";
+import { useT, useLocale } from "../i18n/context";
 
 export function TimeEntriesScreen() {
+  const t = useT();
+  const { locale } = useLocale();
   const [employees, setEmployees] = useState<ApiEmployee[]>([]);
   const [entries, setEntries] = useState<ApiTimeEntry[]>([]);
   const [approvals, setApprovals] = useState<ApiApproval[]>([]);
@@ -66,13 +69,7 @@ export function TimeEntriesScreen() {
   function isWeekApproved(employeeId: string, date: string) {
     const parts = date.split("-");
     const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-    const day = d.getDay();
-    const diff = day === 0 ? -6 : 1 - day;
-    d.setDate(d.getDate() + diff);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const dayStr = String(d.getDate()).padStart(2, "0");
-    const weekStart = `${y}-${m}-${dayStr}`;
+    const weekStart = getWeekStart(d);
     return approvedKeys.has(`${employeeId}:${weekStart}`);
   }
 
@@ -89,7 +86,7 @@ export function TimeEntriesScreen() {
       setEntries(entryData);
       setApprovals(approvalData);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Failed to load data");
+      setError(e instanceof Error ? e.message : t.timeEntry.errorLoad);
     } finally {
       setLoading(false);
     }
@@ -149,11 +146,11 @@ export function TimeEntriesScreen() {
     const newErrors: typeof errors = {};
 
     if (!entryEmployeeId) {
-      newErrors.employee = "Select an employee";
+      newErrors.employee = t.timeEntry.validateEmployee;
     }
 
     if (!entryDate) {
-      newErrors.date = "Date is required";
+      newErrors.date = t.timeEntry.validateDate;
     } else {
       const parts = entryDate.split("-");
       const entry = new Date(
@@ -165,15 +162,15 @@ export function TimeEntriesScreen() {
       entry.setHours(0, 0, 0, 0);
       today.setHours(0, 0, 0, 0);
       if (entry > today) {
-        newErrors.date = "Date cannot be in the future";
+        newErrors.date = t.timeEntry.validateDateFuture;
       }
     }
 
     const hours = parseFloat(entryHours);
     if (!entryHours || isNaN(hours)) {
-      newErrors.hours = "Hours is required";
+      newErrors.hours = t.timeEntry.validateHours;
     } else if (hours < 0.25 || hours > 24) {
-      newErrors.hours = "Hours must be between 0.25 and 24";
+      newErrors.hours = t.timeEntry.validateHoursRange;
     }
 
     setErrors(newErrors);
@@ -205,8 +202,8 @@ export function TimeEntriesScreen() {
       fetchData();
     } catch (e: unknown) {
       const message =
-        e instanceof Error ? e.message : "Failed to save time entry";
-      Alert.alert("Error", message);
+        e instanceof Error ? e.message : t.timeEntry.errorSave;
+      Alert.alert(t.common.error, message);
     }
   }
 
@@ -216,8 +213,8 @@ export function TimeEntriesScreen() {
       fetchData();
     } catch (e: unknown) {
       const message =
-        e instanceof Error ? e.message : "Failed to delete time entry";
-      Alert.alert("Error", message);
+        e instanceof Error ? e.message : t.timeEntry.errorDelete;
+      Alert.alert(t.common.error, message);
     }
   }
 
@@ -228,7 +225,7 @@ export function TimeEntriesScreen() {
       <View style={styles.searchRow}>
         <TextInput
           style={styles.searchInput}
-          placeholder="Search by employee name..."
+          placeholder={t.timeEntry.searchPlaceholder}
           placeholderTextColor="#9ca3af"
           value={search}
           onChangeText={setSearch}
@@ -248,7 +245,7 @@ export function TimeEntriesScreen() {
               setSearch("");
             }}
           >
-            <Text style={styles.allButtonText}>All</Text>
+            <Text style={styles.allButtonText}>{t.common.all}</Text>
           </Pressable>
         </View>
 
@@ -302,7 +299,7 @@ export function TimeEntriesScreen() {
                   {emp ? `${emp.firstName} ${emp.lastName}` : "Unknown"}
                 </Text>
                 <Text style={styles.date}>
-                  {formatDisplayDate(item.date)}
+                  {formatDisplayDate(item.date, locale)}
                 </Text>
                 <Text style={styles.hours}>{item.hours}h</Text>
               </View>
@@ -347,13 +344,13 @@ export function TimeEntriesScreen() {
           <View style={styles.modalContent}>
             <ScrollView>
               <Text style={styles.modalTitle}>
-                {editingEntry ? "Edit Time Entry" : "New Time Entry"}
+                {editingEntry ? t.timeEntry.edit : t.timeEntry.add}
               </Text>
-              <Text style={styles.fieldLabel}>Employee</Text>
+              <Text style={styles.fieldLabel}>{t.timeEntry.employee}</Text>
               <View style={styles.employeePickerContainer}>
                 <TextInput
                   style={styles.employeeFilterInput}
-                  placeholder="Search employee..."
+                  placeholder={t.timeEntry.searchEmployee}
                   value={employeeSearch}
                   onChangeText={setEmployeeSearch}
                 />
@@ -394,20 +391,20 @@ export function TimeEntriesScreen() {
                 <Text style={styles.fieldError}>{errors.employee}</Text>
               )}
               <Field
-                label="Date"
+                label={t.timeEntry.date}
                 value={entryDate}
                 onChangeText={setEntryDate}
-                placeholder="YYYY-MM-DD"
+                placeholder={t.timeEntry.datePlaceholder}
                 error={errors.date}
               />
               <Field
-                label="Hours"
+                label={t.timeEntry.hours}
                 value={entryHours}
                 onChangeText={(text) =>
                   setEntryHours(text.replace(/[^0-9.]/g, ""))
                 }
                 keyboardType="decimal-pad"
-                placeholder="0.25 - 24"
+                placeholder={t.timeEntry.hoursPlaceholder}
                 error={errors.hours}
               />
               <View style={styles.modalActions}>
@@ -418,10 +415,10 @@ export function TimeEntriesScreen() {
                     clearForm();
                   }}
                 >
-                  <Text style={styles.cancelText}>Cancel</Text>
+                  <Text style={styles.cancelText}>{t.common.cancel}</Text>
                 </Pressable>
                 <Pressable style={styles.saveButton} onPress={handleSave}>
-                  <Text style={styles.saveText}>Save</Text>
+                  <Text style={styles.saveText}>{t.common.save}</Text>
                 </Pressable>
               </View>
             </ScrollView>

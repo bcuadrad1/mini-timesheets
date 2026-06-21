@@ -2,30 +2,17 @@ import { Hono } from "hono";
 import { db } from "../db";
 import { and, eq } from "drizzle-orm";
 import { timeEntrySchema } from "@mini-timesheets/shared/schemas";
+import { getWeekStart } from "@mini-timesheets/shared/dates";
 import { employees } from "../db/schema/employees";
 import { timeEntries } from "../db/schema/timeEntries";
 import { approvals } from "../db/schema/approvals";
 
 export const timeEntryRoutes = new Hono();
 
-function formatDateString(date: Date) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
-function getWeekStart(dateString: string) {
+async function isWeekApproved(employeeId: string, dateString: string) {
   const parts = dateString.split("-");
   const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-  const day = date.getDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  date.setDate(date.getDate() + diff);
-  return formatDateString(date);
-}
-
-async function isWeekApproved(employeeId: string, dateString: string) {
-  const weekStart = getWeekStart(dateString);
+  const weekStart = getWeekStart(date);
 
   const approval = await db
     .select()

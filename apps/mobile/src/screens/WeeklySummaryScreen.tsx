@@ -15,8 +15,11 @@ import { ErrorMessage } from "../components/ErrorMessage";
 import type { ApiWeeklySummary } from "../types/api";
 import { getWeekStart, formatDisplayWeek } from "../utils/dates";
 import { formatCurrency } from "../utils/money";
+import { useT, useLocale } from "../i18n/context";
 
 export function WeeklySummaryScreen() {
+  const t = useT();
+  const { locale } = useLocale();
   const [weekStart, setWeekStart] = useState(getWeekStart);
   const [summaries, setSummaries] = useState<ApiWeeklySummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -30,7 +33,7 @@ export function WeeklySummaryScreen() {
       setSummaries(data);
     } catch (e: unknown) {
       setError(
-        e instanceof Error ? e.message : "Failed to load weekly summary",
+        e instanceof Error ? e.message : t.summary.errorLoad,
       );
     } finally {
       setLoading(false);
@@ -65,8 +68,8 @@ export function WeeklySummaryScreen() {
       fetchSummaries();
     } catch (e: unknown) {
       const message =
-        e instanceof Error ? e.message : "Failed to approve";
-      Alert.alert("Error", message);
+        e instanceof Error ? e.message : t.summary.errorApprove;
+      Alert.alert(t.common.error, message);
     }
   }
 
@@ -76,8 +79,8 @@ export function WeeklySummaryScreen() {
       fetchSummaries();
     } catch (e: unknown) {
       const message =
-        e instanceof Error ? e.message : "Failed to reject";
-      Alert.alert("Error", message);
+        e instanceof Error ? e.message : t.summary.errorReject;
+      Alert.alert(t.common.error, message);
     }
   }
 
@@ -91,10 +94,10 @@ export function WeeklySummaryScreen() {
         </Pressable>
         <View style={styles.weekCenter}>
           <Text style={styles.weekLabel}>
-            {formatDisplayWeek(weekStart)}
+            {formatDisplayWeek(weekStart, locale)}
           </Text>
           <Pressable onPress={() => setWeekStart(getWeekStart())} style={styles.thisWeekButton}>
-            <Text style={styles.thisWeekText}>This Week</Text>
+            <Text style={styles.thisWeekText}>{t.summary.thisWeek}</Text>
           </Pressable>
         </View>
         <Pressable onPress={goNextWeek} disabled={weekStart >= getWeekStart()}>
@@ -117,45 +120,41 @@ export function WeeklySummaryScreen() {
                   item.approvalStatus === "APPROVED" && styles.statusApproved,
                   item.approvalStatus === "REJECTED" && styles.statusRejected,
                   item.approvalStatus === "PENDING" && styles.statusPending,
-                  !item.approvalStatus && styles.statusNone,
                 ]}
               >
                 <Text style={styles.statusText}>
-                  {item.approvalStatus ?? "NONE"}
+                  {item.approvalStatus === "APPROVED"
+                    ? t.summary.approved
+                    : item.approvalStatus === "REJECTED"
+                      ? t.summary.rejected
+                      : item.approvalStatus === "PENDING"
+                        ? t.summary.pending
+                        : t.summary.none}
                 </Text>
               </View>
             </View>
 
-            <View style={styles.row}>
-              <Text style={styles.label}>Hours</Text>
-              <Text style={styles.value}>
-                {item.totalHours.toFixed(1)} (
-                {item.regularHours.toFixed(1)} regular
-                {item.overtimeHours > 0
-                  ? ` + ${item.overtimeHours.toFixed(1)} OT`
-                  : ""}
-                )
-              </Text>
-            </View>
-
-            <View style={styles.row}>
-              <Text style={styles.label}>Pay</Text>
-              <Text style={styles.value}>{formatCurrency(item.totalPay)}</Text>
+            <View style={styles.stats}>
+              <View style={styles.stat}>
+                <Text style={styles.statValue}>{item.totalHours}h</Text>
+                <Text style={styles.statLabel}>{item.regularHours}h / {item.overtimeHours}h</Text>
+              </View>
+              <Text style={styles.pay}>{formatCurrency(item.totalPay)}</Text>
             </View>
 
             {item.approvalStatus !== "APPROVED" && (
-              <View style={styles.cardActions}>
-                <Pressable
-                  style={styles.rejectButton}
-                  onPress={() => handleReject(item.employeeId)}
-                >
-                  <Text style={styles.rejectText}>Reject</Text>
-                </Pressable>
+              <View style={styles.actions}>
                 <Pressable
                   style={styles.approveButton}
                   onPress={() => handleApprove(item.employeeId)}
                 >
-                  <Text style={styles.approveText}>Approve</Text>
+                  <Text style={styles.approveText}>{t.summary.approve}</Text>
+                </Pressable>
+                <Pressable
+                  style={styles.rejectButton}
+                  onPress={() => handleReject(item.employeeId)}
+                >
+                  <Text style={styles.rejectText}>{t.summary.reject}</Text>
                 </Pressable>
               </View>
             )}
@@ -232,7 +231,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 12,
+    marginBottom: 8,
   },
   name: {
     fontSize: 17,
@@ -242,7 +241,8 @@ const styles = StyleSheet.create({
   statusBadge: {
     paddingHorizontal: 10,
     paddingVertical: 3,
-    borderRadius: 10,
+    borderRadius: 12,
+    backgroundColor: "#f3f4f6",
   },
   statusApproved: {
     backgroundColor: "#d1fae5",
@@ -253,59 +253,63 @@ const styles = StyleSheet.create({
   statusPending: {
     backgroundColor: "#fef3c7",
   },
-  statusNone: {
-    backgroundColor: "#f3f4f6",
-  },
   statusText: {
     fontSize: 11,
     fontWeight: "700",
     color: "#374151",
   },
-  row: {
+  stats: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: 4,
+    alignItems: "flex-end",
+    marginBottom: 12,
   },
-  label: {
-    fontSize: 14,
-    color: "#6b7280",
-  },
-  value: {
-    fontSize: 14,
-    fontWeight: "600",
+  stat: {},
+  statValue: {
+    fontSize: 20,
+    fontWeight: "700",
     color: "#111827",
   },
-  cardActions: {
+  statLabel: {
+    fontSize: 12,
+    color: "#6b7280",
+    marginTop: 2,
+  },
+  pay: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#059669",
+  },
+  actions: {
     flexDirection: "row",
-    justifyContent: "flex-end",
-    gap: 10,
-    marginTop: 12,
-    paddingTop: 12,
+    gap: 8,
     borderTopWidth: 1,
     borderTopColor: "#f3f4f6",
-  },
-  rejectButton: {
-    paddingHorizontal: 20,
-    paddingVertical: 8,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "#dc2626",
-  },
-  rejectText: {
-    color: "#dc2626",
-    fontSize: 13,
-    fontWeight: "600",
+    paddingTop: 12,
   },
   approveButton: {
-    paddingHorizontal: 20,
+    flex: 1,
     paddingVertical: 8,
     borderRadius: 8,
-    backgroundColor: "#16a34a",
+    backgroundColor: "#059669",
+    alignItems: "center",
   },
   approveText: {
+    fontSize: 14,
+    fontWeight: "700",
     color: "#fff",
-    fontSize: 13,
-    fontWeight: "600",
+  },
+  rejectButton: {
+    flex: 1,
+    paddingVertical: 8,
+    borderRadius: 8,
+    backgroundColor: "#dc2626",
+    alignItems: "center",
+  },
+  rejectText: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#fff",
   },
   loadingOverlay: {
     ...StyleSheet.absoluteFill,

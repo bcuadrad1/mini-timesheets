@@ -16,8 +16,11 @@ import { LoadingState } from "../components/LoadingState";
 import { ErrorMessage } from "../components/ErrorMessage";
 import { Field } from "../components/Field";
 import type { ApiEmployee } from "../types/api";
+import { useT, useLocale } from "../i18n/context";
 
 export function EmployeesScreen() {
+  const t = useT();
+  const { locale, setLocale } = useLocale();
   const [employees, setEmployees] = useState<ApiEmployee[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -47,7 +50,7 @@ export function EmployeesScreen() {
       const data = await api.employees.list(showInactive);
       setEmployees(data);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Failed to load employees");
+      setError(e instanceof Error ? e.message : t.employee.errorLoad);
     } finally {
       setLoading(false);
     }
@@ -112,8 +115,8 @@ export function EmployeesScreen() {
       fetchEmployees();
     } catch (e: unknown) {
       const message =
-        e instanceof Error ? e.message : "Failed to save employee";
-      Alert.alert("Error", message);
+        e instanceof Error ? e.message : t.employee.errorSave;
+      Alert.alert(t.common.error, message);
     }
   }
 
@@ -129,8 +132,8 @@ export function EmployeesScreen() {
       const message =
         e instanceof Error
           ? e.message
-          : "Failed to update employee status";
-      Alert.alert("Error", message);
+          : t.employee.errorToggle;
+      Alert.alert(t.common.error, message);
     }
   }
 
@@ -141,7 +144,7 @@ export function EmployeesScreen() {
       <View style={styles.searchContainer}>
         <TextInput
           style={styles.searchInput}
-          placeholder="Search employees..."
+          placeholder={t.employee.searchPlaceholder}
           placeholderTextColor="#9ca3af"
           value={search}
           onChangeText={setSearch}
@@ -159,7 +162,15 @@ export function EmployeesScreen() {
               showInactive && styles.filterToggleTextActive,
             ]}
           >
-            All
+            {t.common.all}
+          </Text>
+        </Pressable>
+        <Pressable
+          style={[styles.langToggle, locale === "es" && styles.langToggleActive]}
+          onPress={() => setLocale(locale === "en" ? "es" : "en")}
+        >
+          <Text style={[styles.langToggleText, locale === "es" && styles.langToggleTextActive]}>
+            {locale === "en" ? "EN" : "ES"}
           </Text>
         </Pressable>
       </View>
@@ -177,7 +188,7 @@ export function EmployeesScreen() {
                 ${item.hourlyRate.toFixed(2)}/hr
               </Text>
               <Text style={styles.status}>
-                {item.deactivatedAt ? "Inactive" : "Active"}
+                {item.deactivatedAt ? t.employee.inactive : t.employee.active}
               </Text>
             </View>
 
@@ -215,36 +226,36 @@ export function EmployeesScreen() {
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>
-              {editingEmployee ? "Edit Employee" : "New Employee"}
+              {editingEmployee ? t.employee.edit : t.employee.add}
             </Text>
             <Field
-              label="First Name"
+              label={t.employee.firstName}
               value={firstName}
               onChangeText={setFirstName}
             />
             <Field
-              label="Last Name"
+              label={t.employee.lastName}
               value={lastName}
               onChangeText={setLastName}
             />
             <Field
-              label="Hourly Rate"
+              label={t.employee.hourlyRate}
               value={hourlyRate}
               onChangeText={(text) =>
                 setHourlyRate(text.replace(/[^0-9.]/g, ""))
               }
               keyboardType="decimal-pad"
-              placeholder="e.g. 25.00"
+              placeholder={t.employee.ratePlaceholder}
             />
             <View style={styles.modalActions}>
               <Pressable
                 style={styles.cancelButton}
                 onPress={() => setModalVisible(false)}
               >
-                <Text style={styles.cancelText}>Cancel</Text>
+                <Text style={styles.cancelText}>{t.common.cancel}</Text>
               </Pressable>
               <Pressable style={styles.saveButton} onPress={handleSave}>
-                <Text style={styles.saveText}>Save</Text>
+                <Text style={styles.saveText}>{t.common.save}</Text>
               </Pressable>
             </View>
           </View>
@@ -296,6 +307,29 @@ const styles = StyleSheet.create({
     color: "#374151",
   },
   filterToggleTextActive: {
+    color: "#fff",
+  },
+  langToggle: {
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#d1d5db",
+    backgroundColor: "#fff",
+    justifyContent: "center",
+    minWidth: 40,
+    alignItems: "center",
+  },
+  langToggleActive: {
+    backgroundColor: "#2563eb",
+    borderColor: "#2563eb",
+  },
+  langToggleText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: "#374151",
+  },
+  langToggleTextActive: {
     color: "#fff",
   },
   card: {

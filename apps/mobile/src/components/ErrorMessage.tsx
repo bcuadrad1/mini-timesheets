@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useT } from "../i18n/context";
 
 interface ErrorMessageProps {
   message: string;
@@ -6,13 +7,15 @@ interface ErrorMessageProps {
 }
 
 export function ErrorMessage({ message, onRetry }: ErrorMessageProps) {
+  const t = useT();
+
   return (
     <View style={styles.container}>
       <Text style={styles.icon}>!</Text>
       <Text style={styles.message}>{message}</Text>
       {onRetry && (
         <Pressable style={styles.retryButton} onPress={onRetry}>
-          <Text style={styles.retryText}>Retry</Text>
+          <Text style={styles.retryText}>{t.common.retry}</Text>
         </Pressable>
       )}
     </View>

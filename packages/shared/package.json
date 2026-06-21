@@ -13,6 +13,7 @@
     "./types": "./src/types/index.ts",
     "./schemas": "./src/schemas/index.ts",
     "./calculations": "./src/calculations/index.ts",
+    "./dates": "./src/dates/index.ts",
     "./i18n": "./src/i18n/index.ts"
   },
   "dependencies": {
