@@ -13,9 +13,29 @@ import { api } from "../api/client";
 import { LoadingState } from "../components/LoadingState";
 import { ErrorMessage } from "../components/ErrorMessage";
 import type { ApiWeeklySummary } from "../types/api";
+import type { ApprovalStatus, EmployeeStatus } from "@mini-timesheets/shared/types";
 import { getWeekStart, formatDisplayWeek } from "../utils/dates";
 import { formatCurrency } from "../utils/money";
 import { useT, useLocale } from "../i18n/context";
+
+function getStatusInfo(
+  status: ApprovalStatus | null,
+  labels: { approved: string; rejected: string; pending: string }
+) {
+  const style =
+    status === "APPROVED"
+      ? styles.statusApproved
+      : status === "REJECTED"
+        ? styles.statusRejected
+        : styles.statusPending;
+  const label =
+    status === "APPROVED"
+      ? labels.approved
+      : status === "REJECTED"
+        ? labels.rejected
+        : labels.pending;
+  return { badgeStyle: style, label };
+}
 
 export function WeeklySummaryScreen() {
   const t = useT();
@@ -32,9 +52,7 @@ export function WeeklySummaryScreen() {
       const data = await api.weeklySummary.get(weekStart);
       setSummaries(data);
     } catch (e: unknown) {
-      setError(
-        e instanceof Error ? e.message : t.summary.errorLoad,
-      );
+      setError(getErrorMessage(e, t.summary.errorLoad));
     } finally {
       setLoading(false);
     }
@@ -48,39 +66,26 @@ export function WeeklySummaryScreen() {
 
   if (summaries.length === 0 && loading) return <LoadingState />;
 
-  function goPreviousWeek() {
+  function shiftWeek(delta: number) {
     const parts = weekStart.split("-");
     const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-    d.setDate(d.getDate() - 7);
+    d.setDate(d.getDate() + delta);
     setWeekStart(getWeekStart(d));
   }
 
-  function goNextWeek() {
-    const parts = weekStart.split("-");
-    const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-    d.setDate(d.getDate() + 7);
-    setWeekStart(getWeekStart(d));
+  function getErrorMessage(e: unknown, fallback: string) {
+    return e instanceof Error ? e.message : fallback;
   }
 
-  async function handleApprove(employeeId: string) {
+  async function handleApproval(employeeId: string, action: "approve" | "reject") {
     try {
-      await api.approvals.approve({ employeeId, weekStart });
+      await api.approvals[action]({ employeeId, weekStart });
       fetchSummaries();
     } catch (e: unknown) {
-      const message =
-        e instanceof Error ? e.message : t.summary.errorApprove;
-      Alert.alert(t.common.error, message);
-    }
-  }
-
-  async function handleReject(employeeId: string) {
-    try {
-      await api.approvals.reject({ employeeId, weekStart });
-      fetchSummaries();
-    } catch (e: unknown) {
-      const message =
-        e instanceof Error ? e.message : t.summary.errorReject;
-      Alert.alert(t.common.error, message);
+      Alert.alert(
+        t.common.error,
+        getErrorMessage(e, action === "approve" ? t.summary.errorApprove : t.summary.errorReject),
+      );
     }
   }
 
@@ -89,7 +94,7 @@ export function WeeklySummaryScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.weekNav}>
-        <Pressable onPress={goPreviousWeek}>
+        <Pressable onPress={() => shiftWeek(-7)}>
           <Text style={styles.navArrow}>{"<"}</Text>
         </Pressable>
         <View style={styles.weekCenter}>
@@ -100,7 +105,7 @@ export function WeeklySummaryScreen() {
             <Text style={styles.thisWeekText}>{t.summary.thisWeek}</Text>
           </Pressable>
         </View>
-        <Pressable onPress={goNextWeek} disabled={weekStart >= getWeekStart()}>
+        <Pressable onPress={() => shiftWeek(7)} disabled={weekStart >= getWeekStart()}>
           <Text style={[styles.navArrow, weekStart >= getWeekStart() && styles.navArrowDisabled]}>{">"}</Text>
         </Pressable>
       </View>
@@ -109,62 +114,80 @@ export function WeeklySummaryScreen() {
         data={summaries}
         keyExtractor={(item) => item.employeeId}
         renderItem={({ item }) => (
-          <View style={styles.card}>
-            <View style={styles.cardHeader}>
-              <Text style={styles.name}>
-                {item.firstName} {item.lastName}
-              </Text>
-              <View
-                style={[
-                  styles.statusBadge,
-                  item.approvalStatus === "APPROVED" && styles.statusApproved,
-                  item.approvalStatus === "REJECTED" && styles.statusRejected,
-                  item.approvalStatus === "PENDING" && styles.statusPending,
-                ]}
-              >
-                <Text style={styles.statusText}>
-                  {item.approvalStatus === "APPROVED"
-                    ? t.summary.approved
-                    : item.approvalStatus === "REJECTED"
-                      ? t.summary.rejected
-                      : item.approvalStatus === "PENDING"
-                        ? t.summary.pending
-                        : t.summary.none}
-                </Text>
-              </View>
-            </View>
-
-            <View style={styles.stats}>
-              <View style={styles.stat}>
-                <Text style={styles.statValue}>{item.totalHours}h</Text>
-                <Text style={styles.statLabel}>{item.regularHours}h / {item.overtimeHours}h</Text>
-              </View>
-              <Text style={styles.pay}>{formatCurrency(item.totalPay)}</Text>
-            </View>
-
-            {item.approvalStatus !== "APPROVED" && (
-              <View style={styles.actions}>
-                <Pressable
-                  style={styles.approveButton}
-                  onPress={() => handleApprove(item.employeeId)}
-                >
-                  <Text style={styles.approveText}>{t.summary.approve}</Text>
-                </Pressable>
-                <Pressable
-                  style={styles.rejectButton}
-                  onPress={() => handleReject(item.employeeId)}
-                >
-                  <Text style={styles.rejectText}>{t.summary.reject}</Text>
-                </Pressable>
-              </View>
-            )}
-          </View>
+          <SummaryCard
+            summary={item}
+            onApprove={(id) => handleApproval(id, "approve")}
+            onReject={(id) => handleApproval(id, "reject")}
+          />
         )}
       />
 
       {loading && (
         <View style={styles.loadingOverlay}>
           <ActivityIndicator size="large" color="#2563eb" />
+        </View>
+      )}
+    </View>
+  );
+}
+
+function SummaryCard({
+  summary,
+  onApprove,
+  onReject,
+}: {
+  summary: ApiWeeklySummary;
+  onApprove: (employeeId: string) => void;
+  onReject: (employeeId: string) => void;
+}) {
+  const t = useT();
+  const isInactive = summary.status === "INACTIVE";
+  const isApproved = summary.approvalStatus === "APPROVED";
+  const statusInfo = getStatusInfo(summary.approvalStatus, t.summary);
+
+  return (
+    <View style={[styles.card, isInactive && styles.cardInactive]}>
+      <View style={styles.cardHeader}>
+        <View>
+          <Text style={styles.name}>
+            {summary.firstName} {summary.lastName}
+          </Text>
+          <Text style={styles.rate}>${summary.hourlyRate.toFixed(2)}/hr</Text>
+        </View>
+        {!isInactive && (
+          <View style={[styles.statusBadge, statusInfo.badgeStyle]}>
+            <Text style={styles.statusText}>{statusInfo.label}</Text>
+          </View>
+        )}
+      </View>
+
+      <View style={styles.stats}>
+        <View style={styles.stat}>
+          <Text style={styles.statValue}>{summary.totalHours.toFixed(1)}h</Text>
+          <Text style={styles.statLabel}>
+            {summary.regularHours.toFixed(1)}h regular
+            {summary.overtimeHours > 0
+              ? ` + ${summary.overtimeHours.toFixed(1)}h OT`
+              : ""}
+          </Text>
+        </View>
+        <Text style={styles.pay}>{formatCurrency(summary.totalPay)}</Text>
+      </View>
+
+      {!isApproved && !isInactive && (
+        <View style={styles.actions}>
+          <Pressable
+            style={styles.approveButton}
+            onPress={() => onApprove(summary.employeeId)}
+          >
+            <Text style={styles.approveText}>{t.summary.approve}</Text>
+          </Pressable>
+          <Pressable
+            style={styles.rejectButton}
+            onPress={() => onReject(summary.employeeId)}
+          >
+            <Text style={styles.rejectText}>{t.summary.reject}</Text>
+          </Pressable>
         </View>
       )}
     </View>
@@ -227,6 +250,11 @@ const styles = StyleSheet.create({
     shadowRadius: 3,
     elevation: 2,
   },
+  cardInactive: {
+    borderLeftWidth: 3,
+    borderLeftColor: "rgba(220, 38, 38, 0.2)",
+    backgroundColor: "rgba(220, 38, 38, 0.03)",
+  },
   cardHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -237,6 +265,11 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: "600",
     color: "#111827",
+  },
+  rate: {
+    fontSize: 13,
+    color: "#6b7280",
+    marginTop: 2,
   },
   statusBadge: {
     paddingHorizontal: 10,

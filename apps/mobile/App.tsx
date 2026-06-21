@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { StatusBar } from "expo-status-bar";
 import { NavigationContainer } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { Text } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { I18nProvider, useT, useLocale } from "./src/i18n/context";
 import { setApiLocale } from "./src/api/client";
 import { EmployeesScreen } from "./src/screens/EmployeesScreen";
@@ -33,7 +33,7 @@ function AppContent() {
           options={{
             title: t.employee.title,
             tabBarLabel: t.employee.title,
-            tabBarIcon: () => <Text>👤</Text>,
+            tabBarIcon: ({ color, size }) => <Ionicons name="people-outline" size={size} color={color} />,
           }}
         />
         <Tab.Screen
@@ -42,7 +42,7 @@ function AppContent() {
           options={{
             title: t.timeEntry.title,
             tabBarLabel: t.timeEntry.title,
-            tabBarIcon: () => <Text>⏱</Text>,
+            tabBarIcon: ({ color, size }) => <Ionicons name="time-outline" size={size} color={color} />,
           }}
         />
         <Tab.Screen
@@ -51,7 +51,7 @@ function AppContent() {
           options={{
             title: t.summary.title,
             tabBarLabel: t.summary.title,
-            tabBarIcon: () => <Text>📊</Text>,
+            tabBarIcon: ({ color, size }) => <Ionicons name="bar-chart-outline" size={size} color={color} />,
           }}
         />
       </Tab.Navigator>

@@ -12,6 +12,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { api } from "../api/client";
 import { LoadingState } from "../components/LoadingState";
@@ -119,14 +120,14 @@ export function TimeEntriesScreen() {
 
   function openCreate() {
     setEditingEntry(null);
-    setEntryEmployeeId(employees[0]?.id ?? "");
+    setEntryEmployeeId("");
+    setEmployeeSearch("");
     const now = new Date();
     const y = now.getFullYear();
     const m = String(now.getMonth() + 1).padStart(2, "0");
     const d = String(now.getDate()).padStart(2, "0");
     setEntryDate(`${y}-${m}-${d}`);
     setEntryHours("");
-    setEmployeeSearch("");
     clearForm();
     setModalVisible(true);
   }
@@ -256,7 +257,9 @@ export function TimeEntriesScreen() {
         >
           <View style={styles.dropdown}>
             <ScrollView>
-              {employees.map((emp) => (
+              {employees.map((emp) => {
+                const name = `${emp.firstName} ${emp.lastName}`;
+                return (
               <Pressable
                 key={emp.id}
                 style={[
@@ -264,9 +267,13 @@ export function TimeEntriesScreen() {
                   selectedEmployeeId === emp.id && styles.dropdownItemSelected,
                 ]}
                 onPress={() => {
-                  setSelectedEmployeeId(
-                    selectedEmployeeId === emp.id ? null : emp.id,
-                  );
+                  if (selectedEmployeeId === emp.id) {
+                    setSelectedEmployeeId(null);
+                    setSearch("");
+                  } else {
+                    setSelectedEmployeeId(emp.id);
+                    setSearch(name);
+                  }
                   setDropdownOpen(false);
                 }}
               >
@@ -277,10 +284,11 @@ export function TimeEntriesScreen() {
                       styles.dropdownItemTextSelected,
                   ]}
                 >
-                  {emp.firstName} {emp.lastName}
+                  {name}
                 </Text>
               </Pressable>
-            ))}
+                );
+              })}
             </ScrollView>
           </View>
         </Pressable>
@@ -309,14 +317,15 @@ export function TimeEntriesScreen() {
                     style={styles.iconButton}
                     onPress={() => openEdit(item)}
                   >
-                    <Text style={styles.iconText}>✎</Text>
+                    <Ionicons name="create-outline" size={18} color="#6b7280" />
                   </Pressable>
                 )}
                 {!approved && (
                   <Pressable
+                    style={styles.iconButton}
                     onPress={() => handleDelete(item.id)}
                   >
-                    <Text style={styles.iconText}>✕</Text>
+                    <Ionicons name="trash-outline" size={18} color="#6b7280" />
                   </Pressable>
                 )}
               </View>
@@ -348,12 +357,23 @@ export function TimeEntriesScreen() {
               </Text>
               <Text style={styles.fieldLabel}>{t.timeEntry.employee}</Text>
               <View style={styles.employeePickerContainer}>
-                <TextInput
-                  style={styles.employeeFilterInput}
-                  placeholder={t.timeEntry.searchEmployee}
-                  value={employeeSearch}
-                  onChangeText={setEmployeeSearch}
-                />
+                <View style={styles.employeeFilterRow}>
+                  <TextInput
+                    style={styles.employeeFilterInput}
+                    placeholder={t.timeEntry.searchEmployee}
+                    value={employeeSearch}
+                    onChangeText={setEmployeeSearch}
+                  />
+                  <Pressable
+                    style={[styles.clearButton, employeeSearch === "" && styles.clearButtonHidden]}
+                    onPress={() => {
+                      setEmployeeSearch("");
+                      setEntryEmployeeId("");
+                    }}
+                  >
+                    <Ionicons name="close-circle" size={16} color="#9ca3af" />
+                  </Pressable>
+                </View>
                 <ScrollView
                   style={styles.employeePicker}
                   showsVerticalScrollIndicator={true}
@@ -372,7 +392,10 @@ export function TimeEntriesScreen() {
                           styles.employeeRow,
                           entryEmployeeId === emp.id && styles.employeeRowSelected,
                         ]}
-                        onPress={() => setEntryEmployeeId(emp.id)}
+                        onPress={() => {
+                          setEntryEmployeeId(emp.id);
+                          setEmployeeSearch(`${emp.firstName} ${emp.lastName}`);
+                        }}
                       >
                         <Text
                           style={[
@@ -567,10 +590,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  iconText: {
-    fontSize: 16,
-    color: "#6b7280",
-  },
   loadingOverlay: {
     ...StyleSheet.absoluteFill,
     justifyContent: "center",
@@ -611,19 +630,33 @@ const styles = StyleSheet.create({
   employeePickerContainer: {
     marginBottom: 16,
   },
-  employeeFilterInput: {
+  employeeFilterRow: {
+    flexDirection: "row",
+    alignItems: "center",
     borderWidth: 1,
     borderColor: "#d1d5db",
     borderRadius: 8,
+    backgroundColor: "#fff",
+    marginBottom: 4,
+  },
+  employeeFilterInput: {
+    flex: 1,
     paddingHorizontal: 12,
     paddingVertical: 8,
     fontSize: 14,
     color: "#111827",
-    backgroundColor: "#fff",
-    marginBottom: 4,
+  },
+  clearButton: {
+    width: 32,
+    height: 32,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  clearButtonHidden: {
+    opacity: 0,
   },
   employeePicker: {
-    maxHeight: 140,
+    height: 140,
     borderWidth: 1,
     borderColor: "#d1d5db",
     borderRadius: 8,

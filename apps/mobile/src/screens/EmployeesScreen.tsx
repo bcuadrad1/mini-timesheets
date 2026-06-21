@@ -10,6 +10,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { api } from "../api/client";
 import { LoadingState } from "../components/LoadingState";
@@ -93,7 +94,7 @@ export function EmployeesScreen() {
     setEditingEmployee(employee);
     setFirstName(employee.firstName);
     setLastName(employee.lastName);
-    setHourlyRate(String(employee.hourlyRate));
+    setHourlyRate(employee.hourlyRate.toFixed(2));
     setModalVisible(true);
   }
 
@@ -197,14 +198,17 @@ export function EmployeesScreen() {
                 style={styles.iconButton}
                 onPress={() => openEdit(item)}
               >
-                <Text style={styles.iconText}>✎</Text>
+                <Ionicons name="create-outline" size={18} color="#6b7280" />
               </Pressable>
               <Pressable
+                style={styles.iconButton}
                 onPress={() => handleToggleActive(item)}
               >
-                <Text style={styles.iconText}>
-                  {item.deactivatedAt ? "✓" : "⛔"}
-                </Text>
+                <Ionicons
+                  name={item.deactivatedAt ? "checkmark-circle-outline" : "close-circle-outline"}
+                  size={18}
+                  color="#6b7280"
+                />
               </Pressable>
             </View>
           </View>
@@ -347,7 +351,9 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   cardInactive: {
-    opacity: 0.6,
+    borderLeftWidth: 3,
+    borderLeftColor: "rgba(220, 38, 38, 0.2)",
+    backgroundColor: "rgba(220, 38, 38, 0.03)",
   },
   cardBody: {
     flex: 1,
@@ -379,10 +385,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#f3f4f6",
     justifyContent: "center",
     alignItems: "center",
-  },
-  iconText: {
-    fontSize: 16,
-    color: "#6b7280",
   },
   loadingOverlay: {
     ...StyleSheet.absoluteFill,
