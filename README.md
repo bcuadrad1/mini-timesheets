@@ -141,3 +141,41 @@ Once a week is **approved** for an employee, time entries falling within that Mo
 ## i18n
 
 English and Spanish included. Toggle via the EN/ES button on the Employees screen. Add new languages by creating a file in `packages/shared/src/i18n/` and adding it to the `translations` record.
+
+## Screenshots
+
+### Employees
+
+<p align="center">
+  <img src="docs/screenshots/employee%20screen.png" width="250" alt="Employees list" />
+    &emsp;
+  <img src="docs/screenshots/employee%20screen%20add%20new%20employee%20modal.png" width="250" alt="Add employee modal" />
+</p>
+
+### Time Entries
+
+<p align="center">
+  <img src="docs/screenshots/time%20entry%20screen.png" width="250" alt="Time entries list" />
+  &emsp;
+  <img src="docs/screenshots/time%20entry%20screen%2C%20new%20entry.png" width="250" alt="New time entry" />
+</p>
+
+### Weekly Summary & Approvals
+
+<p align="center">
+  <img src="docs/screenshots/summary%20screen%20approved%20and%20rejected%20status.png" width="300" alt="Summary with approval statuses" />
+</p>
+
+### Approval Locking
+
+<p align="center">
+  <img src="docs/screenshots/time%20entry%20screen%2C%20edit%20error%20approved%20week.png" width="300" alt="Approved week blocks edit/delete" />
+</p>
+
+When a week is approved, the API returns a validation error and the edit/delete buttons are hidden in the UI — time entries in that Monday–Sunday range cannot be modified.
+
+### Localization
+
+<p align="center">
+  <img src="docs/screenshots/employee%20screen%2C%20i18n%20tab%20active%20to%20ES.png" width="300" alt="Spanish UI" />
+</p>
