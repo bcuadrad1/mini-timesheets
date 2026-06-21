@@ -70,14 +70,12 @@ export function EmployeesScreen() {
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
-        <Pressable
-          onPress={openCreate}
-          style={{ marginRight: 16 }}
-        >
-          <Text style={{ fontSize: 24, color: colors.primary, fontWeight: "700" }}>
-            +
-          </Text>
-        </Pressable>
+          <Pressable
+            onPress={openCreate}
+            style={{ marginRight: 16, padding: 4 }}
+          >
+            <Ionicons name="add-circle" size={30} color={colors.primary} />
+          </Pressable>
       ),
     });
   }, [navigation]);
@@ -226,43 +224,45 @@ export function EmployeesScreen() {
         transparent
         onRequestClose={() => setModalVisible(false)}
       >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>
-              {editingEmployee ? t.employee.edit : t.employee.add}
-            </Text>
-            <Field
-              label={t.employee.firstName}
-              value={firstName}
-              onChangeText={setFirstName}
-            />
-            <Field
-              label={t.employee.lastName}
-              value={lastName}
-              onChangeText={setLastName}
-            />
-            <Field
-              label={t.employee.hourlyRate}
-              value={hourlyRate}
-              onChangeText={(text) =>
-                setHourlyRate(text.replace(/[^0-9.]/g, ""))
-              }
-              keyboardType="decimal-pad"
-              placeholder={t.employee.ratePlaceholder}
-            />
-            <View style={styles.modalActions}>
-              <Pressable
-                style={styles.cancelButton}
-                onPress={() => setModalVisible(false)}
-              >
-                <Text style={styles.cancelText}>{t.common.cancel}</Text>
-              </Pressable>
-              <Pressable style={styles.saveButton} onPress={handleSave}>
-                <Text style={styles.saveText}>{t.common.save}</Text>
-              </Pressable>
+        <Pressable style={styles.modalOverlay} onPress={() => setModalVisible(false)}>
+          <Pressable onPress={() => {}}>
+            <View style={styles.modalContent}>
+              <Text style={styles.modalTitle}>
+                {editingEmployee ? t.employee.edit : t.employee.add}
+              </Text>
+              <Field
+                label={t.employee.firstName}
+                value={firstName}
+                onChangeText={setFirstName}
+              />
+              <Field
+                label={t.employee.lastName}
+                value={lastName}
+                onChangeText={setLastName}
+              />
+              <Field
+                label={t.employee.hourlyRate}
+                value={hourlyRate}
+                onChangeText={(text) =>
+                  setHourlyRate(text.replace(/[^0-9.]/g, ""))
+                }
+                keyboardType="decimal-pad"
+                placeholder={t.employee.ratePlaceholder}
+              />
+              <View style={styles.modalActions}>
+                <Pressable
+                  style={styles.cancelButton}
+                  onPress={() => setModalVisible(false)}
+                >
+                  <Text style={styles.cancelText}>{t.common.cancel}</Text>
+                </Pressable>
+                <Pressable style={styles.saveButton} onPress={handleSave}>
+                  <Text style={styles.saveText}>{t.common.save}</Text>
+                </Pressable>
+              </View>
             </View>
-          </View>
-        </View>
+          </Pressable>
+        </Pressable>
       </Modal>
     </View>
   );

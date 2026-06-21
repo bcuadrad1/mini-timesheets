@@ -106,14 +106,12 @@ export function TimeEntriesScreen() {
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
-        <Pressable
-          onPress={openCreate}
-          style={{ marginRight: 16 }}
-        >
-          <Text style={{ fontSize: 24, color: colors.primary, fontWeight: "700" }}>
-            +
-          </Text>
-        </Pressable>
+          <Pressable
+            onPress={openCreate}
+            style={{ marginRight: 16, padding: 4 }}
+          >
+            <Ionicons name="add-circle" size={30} color={colors.primary} />
+          </Pressable>
       ),
     });
   }, [navigation]);
@@ -343,104 +341,106 @@ export function TimeEntriesScreen() {
           clearForm();
         }}
       >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <ScrollView>
-              <Text style={styles.modalTitle}>
-                {editingEntry ? t.timeEntry.edit : t.timeEntry.add}
-              </Text>
-              <Text style={styles.fieldLabel}>{t.timeEntry.employee}</Text>
-              <View style={styles.employeePickerContainer}>
-                <View style={styles.employeeFilterRow}>
-                  <TextInput
-                    style={styles.employeeFilterInput}
-                    placeholder={t.timeEntry.searchEmployee}
-                    value={employeeSearch}
-                    onChangeText={setEmployeeSearch}
-                  />
+        <Pressable style={styles.modalOverlay} onPress={() => { setModalVisible(false); clearForm(); }}>
+          <Pressable onPress={() => {}}>
+            <View style={styles.modalContent}>
+              <ScrollView>
+                <Text style={styles.modalTitle}>
+                  {editingEntry ? t.timeEntry.edit : t.timeEntry.add}
+                </Text>
+                <Text style={styles.fieldLabel}>{t.timeEntry.employee}</Text>
+                <View style={styles.employeePickerContainer}>
+                  <View style={styles.employeeFilterRow}>
+                    <TextInput
+                      style={styles.employeeFilterInput}
+                      placeholder={t.timeEntry.searchEmployee}
+                      value={employeeSearch}
+                      onChangeText={setEmployeeSearch}
+                    />
+                    <Pressable
+                      style={[styles.clearButton, employeeSearch === "" && styles.clearButtonHidden]}
+                      onPress={() => {
+                        setEmployeeSearch("");
+                        setEntryEmployeeId("");
+                      }}
+                    >
+                      <Ionicons name="close-circle" size={16} color={colors.textDisabled} />
+                    </Pressable>
+                  </View>
+                  <ScrollView
+                    style={styles.employeePicker}
+                    showsVerticalScrollIndicator={true}
+                    nestedScrollEnabled
+                  >
+                    {employees
+                      .filter((emp) =>
+                        `${emp.firstName} ${emp.lastName}`
+                          .toLowerCase()
+                          .includes(employeeSearch.toLowerCase()),
+                      )
+                      .map((emp) => (
+                        <Pressable
+                          key={emp.id}
+                          style={[
+                            styles.employeeRow,
+                            entryEmployeeId === emp.id && styles.employeeRowSelected,
+                          ]}
+                          onPress={() => {
+                            setEntryEmployeeId(emp.id);
+                            setEmployeeSearch(`${emp.firstName} ${emp.lastName}`);
+                          }}
+                        >
+                          <Text
+                            style={[
+                              styles.employeeRowText,
+                              entryEmployeeId === emp.id &&
+                                styles.employeeRowTextSelected,
+                            ]}
+                          >
+                            {emp.firstName} {emp.lastName}
+                          </Text>
+                        </Pressable>
+                      ))}
+                  </ScrollView>
+                </View>
+                {errors.employee && (
+                  <Text style={styles.fieldError}>{errors.employee}</Text>
+                )}
+                <Field
+                  label={t.timeEntry.date}
+                  value={entryDate}
+                  onChangeText={setEntryDate}
+                  placeholder={t.timeEntry.datePlaceholder}
+                  error={errors.date}
+                />
+                <Field
+                  label={t.timeEntry.hours}
+                  value={entryHours}
+                  onChangeText={(text) =>
+                    setEntryHours(text.replace(/[^0-9.]/g, ""))
+                  }
+                  keyboardType="decimal-pad"
+                  placeholder={t.timeEntry.hoursPlaceholder}
+                  error={errors.hours}
+                />
+                <View style={styles.modalActions}>
                   <Pressable
-                    style={[styles.clearButton, employeeSearch === "" && styles.clearButtonHidden]}
+                    style={styles.cancelButton}
                     onPress={() => {
-                      setEmployeeSearch("");
-                      setEntryEmployeeId("");
+                      setModalVisible(false);
+                      clearForm();
                     }}
                   >
-                    <Ionicons name="close-circle" size={16} color={colors.textDisabled} />
+                    <Text style={styles.cancelText}>{t.common.cancel}</Text>
+                  </Pressable>
+                  <Pressable style={styles.saveButton} onPress={handleSave}>
+                    <Text style={styles.saveText}>{t.common.save}</Text>
                   </Pressable>
                 </View>
-                <ScrollView
-                  style={styles.employeePicker}
-                  showsVerticalScrollIndicator={true}
-                  nestedScrollEnabled
-                >
-                  {employees
-                    .filter((emp) =>
-                      `${emp.firstName} ${emp.lastName}`
-                        .toLowerCase()
-                        .includes(employeeSearch.toLowerCase()),
-                    )
-                    .map((emp) => (
-                      <Pressable
-                        key={emp.id}
-                        style={[
-                          styles.employeeRow,
-                          entryEmployeeId === emp.id && styles.employeeRowSelected,
-                        ]}
-                        onPress={() => {
-                          setEntryEmployeeId(emp.id);
-                          setEmployeeSearch(`${emp.firstName} ${emp.lastName}`);
-                        }}
-                      >
-                        <Text
-                          style={[
-                            styles.employeeRowText,
-                            entryEmployeeId === emp.id &&
-                              styles.employeeRowTextSelected,
-                          ]}
-                        >
-                          {emp.firstName} {emp.lastName}
-                        </Text>
-                      </Pressable>
-                    ))}
-                </ScrollView>
-              </View>
-              {errors.employee && (
-                <Text style={styles.fieldError}>{errors.employee}</Text>
-              )}
-              <Field
-                label={t.timeEntry.date}
-                value={entryDate}
-                onChangeText={setEntryDate}
-                placeholder={t.timeEntry.datePlaceholder}
-                error={errors.date}
-              />
-              <Field
-                label={t.timeEntry.hours}
-                value={entryHours}
-                onChangeText={(text) =>
-                  setEntryHours(text.replace(/[^0-9.]/g, ""))
-                }
-                keyboardType="decimal-pad"
-                placeholder={t.timeEntry.hoursPlaceholder}
-                error={errors.hours}
-              />
-              <View style={styles.modalActions}>
-                <Pressable
-                  style={styles.cancelButton}
-                  onPress={() => {
-                    setModalVisible(false);
-                    clearForm();
-                  }}
-                >
-                  <Text style={styles.cancelText}>{t.common.cancel}</Text>
-                </Pressable>
-                <Pressable style={styles.saveButton} onPress={handleSave}>
-                  <Text style={styles.saveText}>{t.common.save}</Text>
-                </Pressable>
-              </View>
-            </ScrollView>
-          </View>
-        </View>
+              </ScrollView>
+            </View>
+          </Pressable>
+        </Pressable>
       </Modal>
     </View>
   );
