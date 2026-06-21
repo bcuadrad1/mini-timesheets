@@ -12,8 +12,9 @@ import { useFocusEffect } from "@react-navigation/native";
 import { api } from "../api/client";
 import { LoadingState } from "../components/LoadingState";
 import { ErrorMessage } from "../components/ErrorMessage";
+import { getErrorMessage } from "../utils/error";
 import type { ApiWeeklySummary } from "../types/api";
-import type { ApprovalStatus, EmployeeStatus } from "@mini-timesheets/shared/types";
+import type { ApprovalStatus } from "@mini-timesheets/shared/types";
 import { getWeekStart, formatDisplayWeek } from "../utils/dates";
 import { formatCurrency } from "../utils/money";
 import { useT, useLocale } from "../i18n/context";
@@ -71,10 +72,6 @@ export function WeeklySummaryScreen() {
     const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
     d.setDate(d.getDate() + delta);
     setWeekStart(getWeekStart(d));
-  }
-
-  function getErrorMessage(e: unknown, fallback: string) {
-    return e instanceof Error ? e.message : fallback;
   }
 
   async function handleApproval(employeeId: string, action: "approve" | "reject") {

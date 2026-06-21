@@ -18,8 +18,9 @@ import { api } from "../api/client";
 import { LoadingState } from "../components/LoadingState";
 import { ErrorMessage } from "../components/ErrorMessage";
 import { Field } from "../components/Field";
+import { getErrorMessage } from "../utils/error";
 import type { ApiApproval, ApiEmployee, ApiTimeEntry } from "../types/api";
-import { formatDisplayDate, getWeekStart } from "../utils/dates";
+import { formatDisplayDate, getToday, getWeekStart } from "../utils/dates";
 import { useT, useLocale } from "../i18n/context";
 
 export function TimeEntriesScreen() {
@@ -87,7 +88,7 @@ export function TimeEntriesScreen() {
       setEntries(entryData);
       setApprovals(approvalData);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : t.timeEntry.errorLoad);
+      setError(getErrorMessage(e, t.timeEntry.errorLoad));
     } finally {
       setLoading(false);
     }
@@ -122,11 +123,7 @@ export function TimeEntriesScreen() {
     setEditingEntry(null);
     setEntryEmployeeId("");
     setEmployeeSearch("");
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, "0");
-    const d = String(now.getDate()).padStart(2, "0");
-    setEntryDate(`${y}-${m}-${d}`);
+    setEntryDate(getToday());
     setEntryHours("");
     clearForm();
     setModalVisible(true);
@@ -202,9 +199,7 @@ export function TimeEntriesScreen() {
       clearForm();
       fetchData();
     } catch (e: unknown) {
-      const message =
-        e instanceof Error ? e.message : t.timeEntry.errorSave;
-      Alert.alert(t.common.error, message);
+      Alert.alert(t.common.error, getErrorMessage(e, t.timeEntry.errorSave));
     }
   }
 
@@ -213,9 +208,7 @@ export function TimeEntriesScreen() {
       await api.timeEntries.delete(id);
       fetchData();
     } catch (e: unknown) {
-      const message =
-        e instanceof Error ? e.message : t.timeEntry.errorDelete;
-      Alert.alert(t.common.error, message);
+      Alert.alert(t.common.error, getErrorMessage(e, t.timeEntry.errorDelete));
     }
   }
 

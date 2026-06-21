@@ -1,4 +1,4 @@
-import type { ApprovalStatus } from "@mini-timesheets/shared/types";
+import type { ApprovalStatus, EmployeeStatus } from "@mini-timesheets/shared/types";
 
 export interface ApiEmployee {
   id: string;
@@ -24,7 +24,7 @@ export interface ApiWeeklySummary {
   firstName: string;
   lastName: string;
   hourlyRate: number;
-  status: "ACTIVE" | "INACTIVE";
+  status: EmployeeStatus;
   approvalStatus: ApprovalStatus | null;
   weekStart: string;
   weekEnd: string;

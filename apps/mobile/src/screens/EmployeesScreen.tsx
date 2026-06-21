@@ -16,6 +16,7 @@ import { api } from "../api/client";
 import { LoadingState } from "../components/LoadingState";
 import { ErrorMessage } from "../components/ErrorMessage";
 import { Field } from "../components/Field";
+import { getErrorMessage } from "../utils/error";
 import type { ApiEmployee } from "../types/api";
 import { useT, useLocale } from "../i18n/context";
 
@@ -51,7 +52,7 @@ export function EmployeesScreen() {
       const data = await api.employees.list(showInactive);
       setEmployees(data);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : t.employee.errorLoad);
+      setError(getErrorMessage(e, t.employee.errorLoad));
     } finally {
       setLoading(false);
     }
@@ -115,9 +116,7 @@ export function EmployeesScreen() {
       setModalVisible(false);
       fetchEmployees();
     } catch (e: unknown) {
-      const message =
-        e instanceof Error ? e.message : t.employee.errorSave;
-      Alert.alert(t.common.error, message);
+      Alert.alert(t.common.error, getErrorMessage(e, t.employee.errorSave));
     }
   }
 
@@ -130,11 +129,7 @@ export function EmployeesScreen() {
       }
       fetchEmployees();
     } catch (e: unknown) {
-      const message =
-        e instanceof Error
-          ? e.message
-          : t.employee.errorToggle;
-      Alert.alert(t.common.error, message);
+      Alert.alert(t.common.error, getErrorMessage(e, t.employee.errorToggle));
     }
   }
 
