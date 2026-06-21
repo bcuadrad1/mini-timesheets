@@ -5,5 +5,7 @@ export default defineConfig({
     env: {
       BETTER_SQLITE3_DB: "./test.sqlite.db",
     },
+    fileParallelism: false,
+    pool: "forks",
   },
 });
