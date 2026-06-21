@@ -14,6 +14,12 @@ import type {
 
 const BASE_URL = "http://localhost:3000";
 
+let currentLocale = "";
+
+export function setApiLocale(locale: string) {
+  currentLocale = locale;
+}
+
 class ApiClientError extends Error {
   constructor(
     public status: number,
@@ -29,10 +35,15 @@ async function request<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  if (currentLocale) {
+    headers["Accept-Language"] = currentLocale;
+  }
+
   const res = await fetch(`${BASE_URL}${path}`, {
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers,
     ...options,
   });
 

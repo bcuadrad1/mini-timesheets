@@ -3,6 +3,7 @@ import { db } from "../db";
 import { eq, isNull } from "drizzle-orm";
 import { employeeSchema } from "@mini-timesheets/shared/schemas";
 import { employees } from "../db/schema/employees";
+import { apiError } from "../i18n";
 
 export const employeeRoutes = new Hono();
 
@@ -13,13 +14,7 @@ employeeRoutes.post("/", async (c) => {
     employeeSchema.safeParse(body);
 
   if (!result.success) {
-    return c.json(
-      {
-        code: "VALIDATION_ERROR",
-        message: "Invalid employee",
-      },
-      400
-    );
+    return apiError(c, "INVALID_EMPLOYEE", 400);
   }
 
   const now = new Date();
@@ -62,13 +57,7 @@ employeeRoutes.put("/:id", async (c) => {
     employeeSchema.safeParse(body);
 
   if (!result.success) {
-    return c.json(
-      {
-        code: "VALIDATION_ERROR",
-        message: "Invalid employee",
-      },
-      400
-    );
+    return apiError(c, "INVALID_EMPLOYEE", 400);
   }
 
   await db

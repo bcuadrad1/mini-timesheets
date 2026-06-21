@@ -55,4 +55,13 @@ export const es = {
     errorApprove: "Error al aprobar",
     errorReject: "Error al rechazar",
   },
+  api: {
+    INVALID_EMPLOYEE: "Empleado inválido",
+    INVALID_TIME_ENTRY: "Registro de tiempo inválido",
+    EMPLOYEE_NOT_FOUND: "Empleado no encontrado",
+    EMPLOYEE_INACTIVE: "No se puede registrar horas para un empleado inactivo",
+    WEEK_APPROVED: "No se pueden modificar registros de una semana aprobada",
+    TIME_ENTRY_NOT_FOUND: "Registro de tiempo no encontrado",
+    DUPLICATE_ENTRY: "Ya existe un registro para este empleado en esta fecha",
+  },
 };

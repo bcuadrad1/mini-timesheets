@@ -6,6 +6,7 @@ import { getWeekStart } from "@mini-timesheets/shared/dates";
 import { employees } from "../db/schema/employees";
 import { timeEntries } from "../db/schema/timeEntries";
 import { approvals } from "../db/schema/approvals";
+import { apiError } from "../i18n";
 
 export const timeEntryRoutes = new Hono();
 
@@ -47,13 +48,7 @@ timeEntryRoutes.post("/", async (c) => {
   const result = timeEntrySchema.safeParse(body);
 
   if (!result.success) {
-    return c.json(
-      {
-        code: "VALIDATION_ERROR",
-        message: "Invalid time entry",
-      },
-      400
-    );
+    return apiError(c, "INVALID_TIME_ENTRY", 400);
   }
 
   const employee = await db
@@ -63,23 +58,11 @@ timeEntryRoutes.post("/", async (c) => {
     .limit(1);
 
   if (!employee[0]) {
-    return c.json(
-      {
-        code: "EMPLOYEE_NOT_FOUND",
-        message: "Employee not found",
-      },
-      404
-    );
+    return apiError(c, "EMPLOYEE_NOT_FOUND", 404);
   }
 
   if (employee[0].deactivatedAt) {
-    return c.json(
-      {
-        code: "EMPLOYEE_INACTIVE",
-        message: "Cannot log time for inactive employee",
-      },
-      400
-    );
+    return apiError(c, "EMPLOYEE_INACTIVE", 400);
   }
 
   const weekApproved = await isWeekApproved(
@@ -88,13 +71,7 @@ timeEntryRoutes.post("/", async (c) => {
   );
 
   if (weekApproved) {
-    return c.json(
-      {
-        code: "WEEK_APPROVED",
-        message: "Cannot modify time entries for an approved week",
-      },
-      400
-    );
+    return apiError(c, "WEEK_APPROVED", 400);
   }
 
   const existing = await db
@@ -109,13 +86,7 @@ timeEntryRoutes.post("/", async (c) => {
     .limit(1);
 
   if (existing[0]) {
-    return c.json(
-      {
-        code: "DUPLICATE_ENTRY",
-        message: "Time entry already exists for this employee on this date",
-      },
-      409
-    );
+    return apiError(c, "DUPLICATE_ENTRY", 409);
   }
 
   const now = new Date();
@@ -139,13 +110,7 @@ timeEntryRoutes.put("/:id", async (c) => {
   const result = timeEntrySchema.safeParse(body);
 
   if (!result.success) {
-    return c.json(
-      {
-        code: "VALIDATION_ERROR",
-        message: "Invalid time entry",
-      },
-      409
-    );
+    return apiError(c, "INVALID_TIME_ENTRY", 409);
   }
 
   const existingEntry = await db
@@ -155,13 +120,7 @@ timeEntryRoutes.put("/:id", async (c) => {
     .limit(1);
 
   if (!existingEntry[0]) {
-    return c.json(
-      {
-        code: "TIME_ENTRY_NOT_FOUND",
-        message: "Time entry not found",
-      },
-      404
-    );
+    return apiError(c, "TIME_ENTRY_NOT_FOUND", 404);
   }
 
   const currentWeekApproved = await isWeekApproved(
@@ -175,13 +134,7 @@ timeEntryRoutes.put("/:id", async (c) => {
   );
 
   if (currentWeekApproved || newWeekApproved) {
-    return c.json(
-      {
-        code: "WEEK_APPROVED",
-        message: "Cannot modify time entries for an approved week",
-      },
-      409
-    );
+    return apiError(c, "WEEK_APPROVED", 409);
   }
 
   const now = new Date();
@@ -209,13 +162,7 @@ timeEntryRoutes.delete("/:id", async (c) => {
     .limit(1);
 
   if (!existingEntry[0]) {
-    return c.json(
-      {
-        code: "TIME_ENTRY_NOT_FOUND",
-        message: "Time entry not found",
-      },
-      409
-    );
+    return apiError(c, "TIME_ENTRY_NOT_FOUND", 409);
   }
 
   const weekApproved = await isWeekApproved(
@@ -224,13 +171,7 @@ timeEntryRoutes.delete("/:id", async (c) => {
   );
 
   if (weekApproved) {
-    return c.json(
-      {
-        code: "WEEK_APPROVED",
-        message: "Cannot modify time entries for an approved week",
-      },
-      409
-    );
+    return apiError(c, "WEEK_APPROVED", 409);
   }
 
   await db.delete(timeEntries).where(eq(timeEntries.id, id));

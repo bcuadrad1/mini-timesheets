@@ -55,4 +55,13 @@ export const en = {
     errorApprove: "Failed to approve",
     errorReject: "Failed to reject",
   },
+  api: {
+    INVALID_EMPLOYEE: "Invalid employee",
+    INVALID_TIME_ENTRY: "Invalid time entry",
+    EMPLOYEE_NOT_FOUND: "Employee not found",
+    EMPLOYEE_INACTIVE: "Cannot log time for inactive employee",
+    WEEK_APPROVED: "Cannot modify time entries for an approved week",
+    TIME_ENTRY_NOT_FOUND: "Time entry not found",
+    DUPLICATE_ENTRY: "Time entry already exists for this employee on this date",
+  },
 };

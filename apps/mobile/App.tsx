@@ -1,8 +1,10 @@
+import { useEffect } from "react";
 import { StatusBar } from "expo-status-bar";
 import { NavigationContainer } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Text } from "react-native";
-import { I18nProvider, useT } from "./src/i18n/context";
+import { I18nProvider, useT, useLocale } from "./src/i18n/context";
+import { setApiLocale } from "./src/api/client";
 import { EmployeesScreen } from "./src/screens/EmployeesScreen";
 import { TimeEntriesScreen } from "./src/screens/TimeEntriesScreen";
 import { WeeklySummaryScreen } from "./src/screens/WeeklySummaryScreen";
@@ -11,6 +13,11 @@ const Tab = createBottomTabNavigator();
 
 function AppContent() {
   const t = useT();
+  const { locale } = useLocale();
+
+  useEffect(() => {
+    setApiLocale(locale);
+  }, [locale]);
 
   return (
     <NavigationContainer>
