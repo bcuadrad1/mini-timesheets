@@ -1,4 +1,5 @@
 import type { ApprovalStatus, EmployeeStatus } from "@mini-timesheets/shared/types";
+import type { EmployeeInput, TimeEntryInput } from "@mini-timesheets/shared/schemas";
 
 export interface ApiEmployee {
   id: string;
@@ -43,29 +44,10 @@ export interface ApiSuccess {
   success: true;
 }
 
-export interface CreateEmployeeRequest {
-  firstName: string;
-  lastName: string;
-  hourlyRate: number;
-}
-
-export interface UpdateEmployeeRequest {
-  firstName: string;
-  lastName: string;
-  hourlyRate: number;
-}
-
-export interface CreateTimeEntryRequest {
-  employeeId: string;
-  date: string;
-  hours: number;
-}
-
-export interface UpdateTimeEntryRequest {
-  employeeId: string;
-  date: string;
-  hours: number;
-}
+export type CreateEmployeeRequest = EmployeeInput;
+export type UpdateEmployeeRequest = EmployeeInput;
+export type CreateTimeEntryRequest = TimeEntryInput;
+export type UpdateTimeEntryRequest = TimeEntryInput;
 
 export interface ApiApproval {
   id: string;
