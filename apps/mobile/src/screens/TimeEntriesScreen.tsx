@@ -52,6 +52,7 @@ export function TimeEntriesScreen() {
   );
 
   const filtered = entries.filter((entry) => {
+    if (!employeeMap[entry.employeeId]) return false;
     if (selectedEmployeeId && entry.employeeId !== selectedEmployeeId) return false;
     if (search) {
       const emp = employeeMap[entry.employeeId];
